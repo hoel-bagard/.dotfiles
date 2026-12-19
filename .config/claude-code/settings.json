@@ -8,7 +8,7 @@
   "permissions": {
     "defaultMode": "acceptEdits"
   },
-  "model": "claude-sonnet-5",
+  "model": "opus",
   "effortLevel": "medium",
   "theme": "dark"
 }
