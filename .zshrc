@@ -19,8 +19,12 @@ bindkey "^x^e" edit-command-line
 autoload -Uz zmv
 alias zcp='zmv -C'  # Copy with patterns
 
-# Install plugins using zinit.
-source $HOME/.config/zsh/zinit.zsh
+# Install plugins using zinit, unless Nix (Home Manager) already provides them.
+if [ -f "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/nix-plugins.zsh" ]; then
+    source "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/nix-plugins.zsh"
+else
+    source $HOME/.config/zsh/zinit.zsh
+fi
 
 # Source oh-my-zsh and load the oh-my-zsh plugins.
 source $HOME/.config/zsh/oh-my-zsh.zsh
@@ -37,7 +41,7 @@ source $HOME/.config/zsh/tools/fzf.zsh  # Keep fzf after zoxide.
 source $HOME/.config/zsh/aliases.zsh
 
 # Source hitachi dotfiles if on work PC.
-if [ "$(ls -A $HOME/.config/hitachi-dotfiles)" ]; then
+if [ -f $HOME/.config/hitachi-dotfiles/hitachi_aliases.zsh ]; then
     source $HOME/.config/hitachi-dotfiles/hitachi_aliases.zsh
     source $HOME/.config/hitachi-dotfiles/proxy-commands.zsh
 fi
