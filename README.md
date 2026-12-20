@@ -5,17 +5,15 @@
 This way of doing is taken from [this hacker news thread](https://news.ycombinator.com/item?id=11071754).
 
 ```zsh
-export dotfiles_tmp_dir=$HOME/dotfiles-tmp
-git clone --separate-git-dir=$HOME/.dotfiles git@github.com:hoel-bagard/.dotfiles.git $dotfiles_tmp_dir
+dotfiles_tmp_dir=$(mktemp -d)
+git clone --no-checkout --separate-git-dir=$HOME/.dotfiles git@github.com:hoel-bagard/.dotfiles.git $dotfiles_tmp_dir
 
 # Move all the files.
-mv -v $dotfiles_tmp_dir/.* ~/
-mv -v $dotfiles_tmp_dir/*.* ~/
-mv -v $dotfiles_tmp_dir/README.md ~/
-rmdir $dotfiles_tmp_dir
+mv $dotfiles_tmp_dir/.git ~/.git
+git -C ~ reset --hard
 
 # Optional, do not show untracked files (notably those in the .config folder)
-git config --local status.showUntrackedFiles no
+git -C ~ config status.showUntrackedFiles no
 ```
 
 ## Installing dependencies
