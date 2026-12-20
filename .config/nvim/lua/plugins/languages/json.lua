@@ -59,14 +59,4 @@ return {
             },
         },
     },
-
-    {
-        "mfussenegger/nvim-lint",
-        ---@type plugins.lint.opts
-        opts = {
-            linters_by_ft = {
-                json = { "jsonlint" },
-            },
-        },
-    },
 }
