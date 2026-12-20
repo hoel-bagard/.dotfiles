@@ -112,7 +112,6 @@ return {
             -- Linters
             "actionlint",
             "hadolint",
-            "jsonlint",
             "shellcheck",
             -- LSP servers
             "bash-language-server",
@@ -125,8 +124,10 @@ return {
             -- "nil",
         }
 
-        require("mason").setup()
-        require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
-        require("mason-lspconfig").setup({ ensure_installed = {}, automatic_installation = false })
+        if not vim.g.nixos then
+            require("mason").setup()
+            require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
+            require("mason-lspconfig").setup({ ensure_installed = {}, automatic_installation = false })
+        end
     end,
 }

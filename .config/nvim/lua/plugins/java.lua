@@ -1,6 +1,8 @@
 ---@type LazyPluginSpec
 return {
     "nvim-java/nvim-java",
+    -- It installs its JDK and tools through Mason, which doesn't work on NixOS.
+    cond = not vim.g.nixos,
 
     opts = {
 
