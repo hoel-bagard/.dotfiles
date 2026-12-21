@@ -264,3 +264,7 @@
 # Always fetch submodules. Can slow down pulls quite a lot if there are a few submodules.
 # [submodule]
 #	recurse = true
+
+# Dotfiles repo settings (git dir ~/.dotfiles, work tree ~).
+[includeIf "gitdir:~/.dotfiles"]
+	path = ~/.config/git/dotfiles.gitconfig

@@ -1,0 +1,6 @@
+# Settings for the dotfiles repo only (its work tree is the whole home directory), included from ~/.gitconfig.
+[core]
+	# fsmonitor would watch the entire home directory, which makes every git command ~1 s slower.
+	fsmonitor = false
+[status]
+	showUntrackedFiles = no

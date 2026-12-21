@@ -11,9 +11,6 @@ git clone --no-checkout --separate-git-dir=$HOME/.dotfiles git@github.com:hoel-b
 # Move all the files.
 mv $dotfiles_tmp_dir/.git ~/.git
 git -C ~ reset --hard
-
-# Optional, do not show untracked files (notably those in the .config folder)
-git -C ~ config status.showUntrackedFiles no
 ```
 
 ## Installing dependencies
