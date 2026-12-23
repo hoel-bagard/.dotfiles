@@ -1,7 +1,7 @@
 ---
 description: Implement code changes with full permissions
 mode: all
-model: github-copilot/claude-opus-5.5
+model: github-copilot/claude-opus-5.6
 temperature: 0.1
 permission:
   "*": allow
