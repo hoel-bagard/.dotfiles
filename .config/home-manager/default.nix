@@ -13,11 +13,17 @@ let
     profile:
     import "${pins.home-manager}/modules" {
       inherit pkgs;
-      configuration.imports = [
-        ./home
-        ./standalone.nix
-        profile
-      ];
+      configuration = {
+        imports = [
+          ./home
+          profile
+        ];
+        # Every configuration here is for a machine that isn't NixOS (the homelab gets its username and home directory from nix-config).
+        home.username = "hoel";
+        home.homeDirectory = "/home/hoel";
+        # Integration with a non-NixOS distribution: XDG data dirs (desktop entries, icons), locales and terminfo from nixpkgs.
+        targets.genericLinux.enable = true;
+      };
     };
 in
 {

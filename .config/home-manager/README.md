@@ -3,9 +3,8 @@
 Packages and plugins for the dotfiles (the config files themselves stay plain files in this repo).
 
 ```text
-default.nix     # One configuration per profile, for non-NixOS machines (e.g. `full`)
+default.nix     # One configuration per profile, for non-NixOS machines (with their shared settings)
 home/           # Shared modules, one per tool (CLI packages, ...)
-standalone.nix  # Settings for every non-NixOS machine (username, non-NixOS integration)
 profiles/       # Per-profile settings: full, light (work laptop, with garbage collection), homelab
 .tack/          # Pinned inputs (nixpkgs, home-manager), managed with tack
 ```
