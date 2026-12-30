@@ -1,5 +1,13 @@
-# The homelab server (NixOS, through Home Manager's NixOS module in nix-config, which sets the username and home directory).
-# The modules come from nix-config's pinned copy of this repo; this step creates the editable checkout in ~ that zsh, nvim and tmux read.
+# NixOS homelab server config. The Home Manager's NixOS module in nix-config uses it.
+
+# How this file is used:
+# The homelab's setup is updated by deploying its config through ssh.
+# When evaluating the config (on the desktop), Nix reads this file and includes the small script below into the system that gets deployed to the homelab.
+# The homelab then runs the script on each deploy/boot, which clones the dotfiles if they aren't there yet.
+#
+# Note:
+# The version of this file that is used is the one pinned by nix-config (a commit of this repo, downloaded from GitHub), not a local checkout.
+# Editing this file has no effect until it's pushed, the pin is updated in nix-config, and the homelab is redeployed.
 {
   config,
   lib,
@@ -11,7 +19,6 @@ let
   home = lib.escapeShellArg config.home.homeDirectory;
 in
 {
-  # Check out the dotfiles into $HOME (runs once, when ~/.git is missing, e.g. after a reinstall).
   home.activation.dotfiles = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     if [ ! -e ${home}/.git ]; then
       tmp=$(mktemp -d)
