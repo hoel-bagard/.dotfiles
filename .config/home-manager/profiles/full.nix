@@ -1,4 +1,4 @@
-# The Arch desktop.
+# Everything: the desktop and laptops (Arch), and the work servers (Rocky Linux).
 {
   home.username = "hoel";
   home.homeDirectory = "/home/hoel";

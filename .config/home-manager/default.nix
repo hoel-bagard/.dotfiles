@@ -1,5 +1,5 @@
-# Standalone Home Manager configurations, one per machine that isn't NixOS: `home-switch <name>` builds one and activates it.
-# NixOS hosts (mandos) use Home Manager's NixOS module instead: their system config imports ./home and ./machines/<host>.nix from this repo.
+# Standalone Home Manager configurations, one per profile for machines that aren't NixOS: `home-switch <profile>` builds one and activates it.
+# The homelab (NixOS) uses Home Manager's NixOS module instead: nix-config imports ./home and ./profiles/homelab.nix from this repo.
 let
   pins = import ./.tack;
   # Explicit `config`/`overlays` so nothing from ~/.config/nixpkgs leaks in.
@@ -10,15 +10,16 @@ let
 
   # Home Manager's entry point without flakes: evaluates the modules into a configuration, whose `activationPackage` is what gets activated.
   mkHome =
-    machine:
+    profile:
     import "${pins.home-manager}/modules" {
       inherit pkgs;
       configuration.imports = [
         ./home
-        machine
+        profile
       ];
     };
 in
 {
-  desktop = mkHome ./machines/desktop.nix;
+  # The desktop, the laptops and the work servers.
+  full = mkHome ./profiles/full.nix;
 }
