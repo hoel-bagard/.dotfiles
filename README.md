@@ -18,7 +18,3 @@ git -C ~ reset --hard
 ### Arch
 
 See [these instructions](https://github.com/hoel-bagard/arch-cheatsheet/blob/master/4-shell.md) to install the necessary packages on Arch Linux.
-
-### Tmux
-
-tmux and its plugins come from Home Manager (see [.config/home-manager](.config/home-manager/README.md)). `prefix` is set to `C-space`.
