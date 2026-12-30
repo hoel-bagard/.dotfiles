@@ -23,7 +23,7 @@ jobs:
 
       # Use node instead of cargo to avoid compiling all the dependencies
       - name: Setup node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24
 
