@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Build a Home Manager configuration from ~/.config/home-manager and activate it (like `nixos-rebuild switch`, for the home only).
+# Usage: home-switch [machine]   (default: desktop; see ~/.config/home-manager/default.nix)
+set -euo pipefail
+machine=${1:-desktop}
+out=$(nix-build --no-out-link "$HOME/.config/home-manager" --attr "$machine.activationPackage")
+"$out/activate"

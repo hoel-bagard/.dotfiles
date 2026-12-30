@@ -1,0 +1,3 @@
+# repeated_keys would force grouping by option namespace (`environment = { ... }`) rather than by feature.
+disabled = ["repeated_keys"]
+ignore = [".tack/default.nix"]
