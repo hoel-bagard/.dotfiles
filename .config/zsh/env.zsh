@@ -38,7 +38,9 @@ export GPG_TTY=$TTY
 # User binaries
 export PATH="$HOME/.local/bin:$PATH"
 
-# Home Manager's session variables, when it manages this home (standalone, or through NixOS).
+# Home Manager's environment variables (e.g. where Nix programs find their locales and data), when it manages this home.
+# Home Manager writes them to a script that its own zsh config would load; this zsh config isn't Home Manager's, so it loads it here.
+# First path: standalone Home Manager (Arch, work servers). Second: through NixOS (the homelab).
 for hm_vars in "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh" "/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh"; do
     [ -f "$hm_vars" ] && source "$hm_vars" && break
 done
