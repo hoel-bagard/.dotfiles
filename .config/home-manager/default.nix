@@ -15,6 +15,7 @@ let
       inherit pkgs;
       configuration.imports = [
         ./home
+        ./standalone.nix
         profile
       ];
     };
@@ -22,4 +23,6 @@ in
 {
   # The desktop, the laptops and the work servers.
   full = mkHome ./profiles/full.nix;
+  # The work laptop (WSL).
+  light = mkHome ./profiles/light.nix;
 }
