@@ -21,10 +21,4 @@ See [these instructions](https://github.com/hoel-bagard/arch-cheatsheet/blob/mas
 
 ### Tmux
 
-Install tpm:
-
-```console
-git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-```
-
-Then press `prefix + I` (capital i, as in Install) while in tmux to fetch the plugins. `prefix` is set to `C-space`.
+tmux and its plugins come from Home Manager (see [.config/home-manager](.config/home-manager/README.md)). `prefix` is set to `C-space`.
