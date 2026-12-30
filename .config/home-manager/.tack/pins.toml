@@ -6,6 +6,3 @@ url = "github:NixOS/nixpkgs/nixos-26.11"
 
 [inputs.home-manager]
 url = "github:nix-community/home-manager/release-26.11"
-
-[inputs.nixgl]
-url = "github:nix-community/nixGL"

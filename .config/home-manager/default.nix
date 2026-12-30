@@ -13,8 +13,6 @@ let
     machine:
     import "${pins.home-manager}/modules" {
       inherit pkgs;
-      # Extra arguments for every module, next to `config`, `pkgs`, `lib`...
-      extraSpecialArgs = { inherit pins; };
       configuration.imports = [
         ./home
         machine
