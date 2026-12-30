@@ -1,0 +1,48 @@
+name: Lint Nix
+
+on:
+  workflow_dispatch:
+  push:
+    branches: master
+  pull_request:
+    paths:
+      - "**.nix"
+      - ".config/home-manager/**"
+      - ".github/workflows/lint-nix.yaml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref_name }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  nix-lint:
+    name: Check Nix
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - name: Format (nixfmt)
+        run: git ls-files -z '*.nix' ':!:**/.tack/default.nix' | xargs -0 nix run nixpkgs#nixfmt -- --check
+
+      - name: Lint (statix)
+        working-directory: .config/home-manager
+        run: nix run nixpkgs#statix -- check .
+
+      - name: Dead code (deadnix)
+        run: nix run nixpkgs#deadnix -- --fail --exclude .config/home-manager/.tack/default.nix .config/home-manager
+
+      - name: Evaluate the configurations
+        run: |
+          for machine in $(nix-instantiate --eval --json --expr 'builtins.attrNames (import ./.config/home-manager)' | jq -r '.[]'); do
+            echo "Evaluating $machine"
+            nix-instantiate .config/home-manager --attr "$machine.activationPackage" > /dev/null
+          done

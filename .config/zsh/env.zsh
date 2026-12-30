@@ -37,6 +37,14 @@ export GPG_TTY=$TTY
 
 # User binaries
 export PATH="$HOME/.local/bin:$PATH"
+
+# Load Home Manager's environment variables (e.g. where programs installed with Nix find their locales and data).
+# Home Manager writes them to a script, hm-session-vars.sh. It only loads that script itself when it also manages the zsh config, which it doesn't here (.zshrc comes from these dotfiles).
+# The script is in ~/.nix-profile with standalone Home Manager (Arch, work servers), or in /etc/profiles with NixOS (the homelab). Without Home Manager, neither file exists and nothing is loaded.
+for hm_vars in "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh" "/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh"; do
+    [ -f "$hm_vars" ] && source "$hm_vars" && break
+done
+unset hm_vars
 # My utils scripts/commands.
 export PATH="$HOME/.local/bin/scripts:$PATH"
 # To be able to use binaries installed through cargo.

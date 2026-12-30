@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Build a Home Manager configuration from ~/.config/home-manager and activate it (like `nixos-rebuild switch`, for the home only).
+# Usage: home-switch [profile]   (see ~/.config/home-manager/default.nix; remembered after the first successful run)
+set -euo pipefail
+state="${XDG_STATE_HOME:-$HOME/.local/state}/home-switch-profile"
+if [ $# -gt 0 ]; then
+    profile=$1
+elif [ -f "$state" ]; then
+    profile=$(<"$state")
+else
+    echo "usage: home-switch <profile> (no profile remembered yet on this machine)" >&2
+    exit 1
+fi
+out=$(nix-build --no-out-link "$HOME/.config/home-manager" --attr "$profile.activationPackage")
+"$out/activate"
+mkdir -p "$(dirname "$state")"
+echo "$profile" >"$state"

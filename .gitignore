@@ -21,6 +21,11 @@
 .config/nix
 .config/nix/nix.co
 
+# Home Manager
+!.config/home-manager
+!.config/home-manager/**
+.config/home-manager/.tack/patched*
+
 # Nvim config
 !.config/nvim
 !.config/nvim/*
@@ -49,6 +54,7 @@
 
 # GitHub CI
 !.github
+!.github/dependabot.yaml
 !.github/workflows
 !.github/workflows/*
 

@@ -1,0 +1,32 @@
+{
+  "$declared": {
+    "home-manager": "github:nix-community/home-manager/release-26.11",
+    "nixpkgs": "github:NixOS/nixpkgs/nixos-26.11"
+  },
+  "home-manager": {
+    "type": "github",
+    "owner": "nix-community",
+    "repo": "home-manager",
+    "rev": "aa0a6b14241f00d344e1a56a9992a61be71b335a",
+    "narHash": "sha256-XPuF1O8pJPhSQf6oWBFROy2AvwzpNk4UUcANKglFFGI=",
+    "lastModified": 1798557078,
+    "archive": {
+      "hash": "sha256-bJzYfI8sy7+9KesaT1mFPXehnn8Q4vbNcEug6qfSPfw=",
+      "outHash": "sha256-1KZ/Bq1ERoA2f6u2j5QlUw3TRDzM1HKHdnYbkuSMsy0="
+    },
+    "public": true
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "c0e0185d28c3e3e945c9a937dc59cc1f7ea5c684",
+    "narHash": "sha256-QrYslaqZivGIsnmrhSal4Jb/S4zR0DQvNH4F2uDWxG0=",
+    "lastModified": 1798433153,
+    "archive": {
+      "hash": "sha256-io097DjfBddIHiQ9B8klxPjCf4CsZE6edp0Tcy4AyUc=",
+      "outHash": "sha256-J24zvsM2aVxcHo0BAEpoRwl0rHGnMXd3Jl8t/fDm0tw="
+    },
+    "public": true
+  }
+}
