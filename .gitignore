@@ -54,6 +54,7 @@
 
 # GitHub CI
 !.github
+!.github/dependabot.yaml
 !.github/workflows
 !.github/workflows/*
 
