@@ -4,7 +4,7 @@ Packages and plugins for the dotfiles (the config files themselves stay plain fi
 
 ```text
 default.nix     # One configuration per non-NixOS machine (e.g. `desktop`)
-home/           # Shared modules: zsh and tmux plugins, neovim tools, CLI packages
+home/           # Shared modules, one per tool (CLI packages, ...)
 machines/       # Per-machine settings (username, non-NixOS integration...)
 .tack/          # Pinned inputs (nixpkgs, home-manager), managed with tack
 ```
