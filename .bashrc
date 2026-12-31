@@ -17,10 +17,12 @@ PS1='\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
 
 # Prompt: starship (installed by Home Manager), the same as in zsh. Without it, the prompt above.
 if command -v starship >/dev/null; then
-    export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
-    eval "$(starship init bash)"
-    # starship.toml's custom.status shows the last exit code from $LAST_EXIT_CODE, which nushell sets: set it here too, first in PROMPT_COMMAND.
-    # It returns the same status, so starship still sees the real one.
-    _last_exit_code() { export LAST_EXIT_CODE=$?; return $LAST_EXIT_CODE; }
-    PROMPT_COMMAND="_last_exit_code;${PROMPT_COMMAND}"
+	export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
+	eval "$(starship init bash)"
+	# starship.toml's custom.status shows the last exit code from $LAST_EXIT_CODE, which nushell sets: set it here too, first in PROMPT_COMMAND.
+	# It returns the same status, so starship still sees the real one.
+	_last_exit_code() {
+		export LAST_EXIT_CODE=$?; return $LAST_EXIT_CODE
+	}
+	PROMPT_COMMAND="_last_exit_code;${PROMPT_COMMAND}"
 fi
