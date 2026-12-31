@@ -1,10 +1,7 @@
-# Keep fastfetch before the Powerlevel10k instant prompt.
+# System summary at each new shell.
 if (( $+commands[fastfetch] )); then
     fastfetch
 fi
-
-# Powerlevel10k, keep it here.
-source $HOME/.config/zsh/p10k.zsh
 
 # Set environment variables/settings.
 source $HOME/.config/zsh/env.zsh
@@ -47,9 +44,18 @@ if [ -f $HOME/.config/xc-dotfiles/aliases.zsh ]; then
     source $HOME/.config/xc-dotfiles/aliases.zsh
 fi
 
+# Prompt: starship (installed by Home Manager), configured in ~/.config/starship/starship.toml, shared with bash and nushell.
+# After oh-my-zsh: starship keeps vi-mode's keymap hook and adds its own.
+if (( $+commands[starship] )); then
+    export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
+    eval "$(starship init zsh)"
+    # starship.toml's custom.status shows the last exit code from $LAST_EXIT_CODE, which nushell sets: set it here too, before each prompt.
+    # It returns the same status, so the hooks after it still see the real one.
+    _last_exit_code() { export LAST_EXIT_CODE=$?; return $LAST_EXIT_CODE; }
+    precmd_functions=(_last_exit_code $precmd_functions)
+fi
+
 # The plugins that must come after everything else (fzf-tab, autosuggestions, syntax-highlighting), installed by Home Manager.
 if [ -f "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/nix-plugins-after.zsh" ]; then
     source "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/nix-plugins-after.zsh"
 fi
-
-typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet

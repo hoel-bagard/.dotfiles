@@ -129,7 +129,6 @@
 !.aspell.en.pws
 !.editorconfig
 !.env
-!.p10k.zsh
 !.pre-commit-config.yaml
 !.spacemacs
 !.vimrc
