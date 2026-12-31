@@ -43,12 +43,12 @@ if [ -f $HOME/.config/xc-dotfiles/aliases.zsh ]; then
     source $HOME/.config/xc-dotfiles/aliases.zsh
 fi
 
-# Prompt: starship (installed by Home Manager), configured in ~/.config/starship/starship.toml, shared with bash and nushell.
-# After oh-my-zsh: starship keeps vi-mode's keymap hook and adds its own.
+# Starship prompt.
+# After oh-my-zsh: vi-mode and starship both use the keymap-switch hook (zle-keymap-select), and starship's init only keeps an existing one, so vi-mode must come first.
 if (( $+commands[starship] )); then
     export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
     eval "$(starship init zsh)"
-    # starship.toml's custom.status shows the last exit code from $LAST_EXIT_CODE, which nushell sets: set it here too, before each prompt.
+    # starship.toml's custom.status shows the last exit code from $LAST_EXIT_CODE. Set it before each prompt.
     # It returns the same status, so the hooks after it still see the real one.
     _last_exit_code() { export LAST_EXIT_CODE=$?; return $LAST_EXIT_CODE; }
     precmd_functions=(_last_exit_code $precmd_functions)
