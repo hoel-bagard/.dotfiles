@@ -74,15 +74,15 @@ case "$PWD" in "$HOME") path="~" ;; "$HOME"/*) path="~${PWD#"$HOME"}" ;; *) path
 case "$path" in "~" | /) parent="" last=$path ;; *) parent="${path%/*}/" last="${path##*/}" ;; esac
 printf '%s %s\033[1m%s\033[22m' "$icon" "$parent" "$last"
 '''
-format = "[$output]($style)"
+# The trailing space: the same padding as powerlevel10k.
+format = "[$output ]($style)"
 style = "bg:color_blue fg:color_white"
 
-# The dotfiles repo's work tree is ~, so every folder under ~ is inside it: for that repo, only show git in ~ itself and in folders with files it tracks (not ~/work, ~/Downloads...).
+# The git segment, or the folder segment's end cap where git isn't shown (outside repos, and in folders of ~ the dotfiles don't track: see the script).
 [custom.git]
 description = "git status which calls git directly"
-when = 'top=$(git rev-parse --show-toplevel 2>/dev/null) && { [ "$top" != "$HOME" ] || [ "$PWD" = "$HOME" ] || [ -n "$(git ls-files -- . | head -n 1)" ]; }'
+when = true
 shell = ["sh"]
-require_repo = true
 command = "bash ~/.config/starship/starship-git.sh"
 format = "$output"
 disabled = false
