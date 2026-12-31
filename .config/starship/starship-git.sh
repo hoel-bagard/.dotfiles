@@ -25,14 +25,15 @@ BEHIND_SYMBOL="⇣"
 status=""
 GIT_STATUS=$(git status --porcelain -b 2>/dev/null || echo "")
 
-# Check whether branch is ahead/behind
-ahead_count=$(git rev-list --right-only --count origin...HEAD 2>/dev/null)
-if [[ $ahead_count -ge 1 ]]; then
-    status="${status} ${AHEAD_SYMBOL}${ahead_count}"
-fi
-behind_count=$(git rev-list --left-only --count origin...HEAD 2>/dev/null)
-if [[ $behind_count -ge 1 ]]; then
-    status="${status} ${BEHIND_SYMBOL}${behind_count}"
+# Check whether the branch is ahead/behind its upstream (not origin's default branch). Nothing when it has no upstream.
+if counts=$(git rev-list --left-right --count '@{upstream}...HEAD' 2>/dev/null); then
+    read -r behind_count ahead_count <<<"$counts"
+    if [[ $ahead_count -ge 1 ]]; then
+        status="${status} ${AHEAD_SYMBOL}${ahead_count}"
+    fi
+    if [[ $behind_count -ge 1 ]]; then
+        status="${status} ${BEHIND_SYMBOL}${behind_count}"
+    fi
 fi
 
 # Check for stashes
