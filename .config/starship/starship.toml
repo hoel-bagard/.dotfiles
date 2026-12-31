@@ -8,21 +8,29 @@ format = """
 ${env_var}\
 $os\
 [ ](bg:color_blue fg:color_white)\
+${custom.dir_icon}\
 $directory\
 ${custom.git} \
 """
 
+# Right prompt, in powerlevel10k's order. Each segment starts with its own rounded edge, so any of them can be missing.
 right_format = """
-${custom.status}\
-[](fg:color_white)\
-$time\
-$aws\
+${custom.status_ok}\
+${custom.status_error}\
+${custom.cmd_duration}\
+$jobs\
+$direnv\
+$python\
 $c\
 $cpp\
 $java\
-$python\
 $rust\
-$cmd_duration\
+$aws\
+(${username}${hostname}[ ](bg:color_black))\
+$nix_shell\
+$character\
+[](fg:color_white)\
+$time\
 """
 
 continuation_prompt = '▶▶ '
@@ -32,6 +40,9 @@ palette = 'my_colors'
 [palettes.my_colors]
 color_white = '#ffffff'
 color_black = '#000000'
+color_red = '#ed1515'
+color_yellow = '#fdbc4b'
+color_cyan = '#1abc9c'
 color_blue = '#1d99f3'
 color_green = '#11d116'
 color_orange = '#f67400'
@@ -53,12 +64,20 @@ Ubuntu = "󰕈"
 CentOS = ""
 Linux = "󰌽"
 
+# Full paths, not shortened (like powerlevel10k, which only shortened paths over 80 characters).
 [directory]
 truncate_to_repo = false
-fish_style_pwd_dir_length = 1
+truncation_length = 0
 use_os_path_sep = true
 style = "bg:color_blue fg:color_white"
 format = "[$path]($style)"
+
+# Folder icon, like powerlevel10k: home, inside home, elsewhere.
+[custom.dir_icon]
+when = true
+shell = ["sh"]
+command = 'case "$PWD" in "$HOME") echo "" ;; "$HOME"/*) echo "" ;; *) echo "" ;; esac'
+format = "[$output ](bg:color_blue fg:color_white)"
 
 [custom.git]
 description = "git status which calls git directly"
@@ -74,19 +93,64 @@ time_format = "%T"
 style = "fg:color_black bg:color_white"
 format = '[ $time ]($style)'
 
-[cmd_duration]
-min_time = 1_000
-show_milliseconds = false
-style = "fg:color_black bg:color_grey"
-format = '[ took $duration]($style)'
+# The exit code and duration of the last command come from $LAST_EXIT_CODE and $CMD_DURATION_MS: set by nushell itself, and by .zshrc and .bashrc.
+# ✔ after a success, the code and ✘ after a failure.
+[custom.status_ok]
+when = '[ "${LAST_EXIT_CODE:-0}" = 0 ]'
+shell = ["sh"]
+command = "echo ✔"
+format = "[](fg:color_black)[ $output ](fg:color_green bg:color_black)"
 
-[custom.status]
-description = "Displays the exit code of the previous command. Differs from the default status in that it displays the symbol but not the status (exit code) when the command was a success."
-when = true
-# command = "bash ~/.config/starship/starship-status.sh"
-command = 'GREEN_FG="\\033[38;2;17;209;22m"; RED_FG="\\033[38;2;237;21;21m"; RESET="\\033[0m"; if [[ $LAST_EXIT_CODE == 0 ]]; then echo -e "${GREEN_FG}✔${RESET}"; else echo -e "${RED_FG}${LAST_EXIT_CODE}✘${RESET}"; fi'
-format = "$output"
-shell = "bash"
+[custom.status_error]
+when = '[ "${LAST_EXIT_CODE:-0}" != 0 ]'
+shell = ["sh"]
+command = 'echo "$LAST_EXIT_CODE✘"'
+format = "[](fg:color_red)[ $output ](fg:color_yellow bg:color_red)"
+
+# From 3 seconds, as `1h 30m 18s` (starship's own cmd_duration writes `1h30m18s`).
+[custom.cmd_duration]
+when = '[ "${CMD_DURATION_MS:-0}" -ge 3000 ]'
+shell = ["sh"]
+command = 's=$((CMD_DURATION_MS / 1000)); out=""; [ $s -ge 86400 ] && out="$((s / 86400))d "; [ $s -ge 3600 ] && out="$out$((s % 86400 / 3600))h "; [ $s -ge 60 ] && out="$out$((s % 3600 / 60))m "; echo "$out$((s % 60))s"'
+format = "[](fg:color_yellow)[  $output ](fg:color_black bg:color_yellow)"
+
+# Background jobs (Ctrl-Z, &).
+[jobs]
+symbol = ""
+format = "[](fg:color_black)[ $symbol ](fg:color_cyan bg:color_black)"
+
+# A direnv .envrc in this folder or above: nothing more when loaded, a word when it isn't.
+[direnv]
+disabled = false
+symbol = "▼"
+loaded_msg = ""
+unloaded_msg = " not loaded"
+allowed_msg = ""
+not_allowed_msg = " not allowed"
+denied_msg = " denied"
+format = "[](fg:color_black)[ $symbol$loaded$allowed ](fg:color_yellow bg:color_black)"
+
+# user@host, only over SSH or as root (yellow, red for root).
+[username]
+style_user = "fg:color_yellow bg:color_black"
+style_root = "fg:color_red bg:color_black"
+format = "[](fg:color_black)[ $user]($style)"
+
+[hostname]
+style = "fg:color_yellow bg:color_black"
+format = "[@$hostname]($style)"
+
+# Inside a Nix shell (nix-shell, or `use nix` with direnv).
+[nix_shell]
+symbol = ""
+format = "[](fg:color_blue)[ $symbol( $name) ](fg:color_black bg:color_blue)"
+
+# Vi mode: a NORMAL bar in normal mode, nothing while typing (starship only tells the other vi modes apart in fish).
+[character]
+format = "$symbol"
+success_symbol = ""
+error_symbol = ""
+vimcmd_symbol = "[](fg:color_green)[ NORMAL ](fg:color_black bg:color_green)"
 
 [env_var.NU_OVERLAYS]
 format = """📌 Overlays: [($env_value)]($style)\n"""
@@ -96,26 +160,32 @@ style = 'red'
 [c]
 symbol = "ℂ"
 style = "bg:color_c"
-format = '[[](bg:color_white fg:color_c)$symbol $name $version ]($style)'
+format = '[](fg:color_c)[$symbol $name $version ]($style)'
 
 [cpp]
 symbol = "ℂ"
 style = "bg:color_c"
-format = '[[](bg:color_white fg:color_c)$symbol $name $version ]($style)'
+format = '[](fg:color_c)[$symbol $name $version ]($style)'
 disabled = false
 
 [java]
 symbol = ""
 style = "bg:color_java"
-format = '[[](bg:color_white fg:color_java)$symbol $version ]($style)'
+format = '[](fg:color_java)[$symbol $version ]($style)'
 
+# The virtualenv's name and the version, e.g. `venv-3.13`.
 [python]
 symbol = ""
+version_format = '${major}.${minor}'
 style = "bg:color_green fg:color_black"
-format = '[[](bg:color_white fg:color_green)$symbol $version ]($style)'
+format = '[](fg:color_green)[$symbol (${virtualenv}-)$version ]($style)'
 
 [rust]
 version_format = 'v${major}.${minor}'
 symbol = ""
 style = "bg:color_rust"
-format = '[[](bg:color_white fg:color_rust)$symbol $version ]($style)'
+format = '[](fg:color_rust)[$symbol $version ]($style)'
+
+[aws]
+style = "bg:color_orange fg:color_black"
+format = '[](fg:color_orange)[$symbol($profile)(/$region) ]($style)'
