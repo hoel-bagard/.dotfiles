@@ -49,21 +49,9 @@ if (( $+commands[starship] )); then
     export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
     eval "$(starship init zsh)"
     # starship.toml's custom modules read the last command's exit code and duration from $LAST_EXIT_CODE and $CMD_DURATION_MS.
-    # Set them here too, first thing before each prompt (starship records the command's start time in $STARSHIP_START_TIME, and unsets it once used).
-    # It returns the same status, so the hooks after it still see the real one.
-    _starship_vars() {
-        local exit_code=$?
-        export LAST_EXIT_CODE=$exit_code
-        if [[ -n ${STARSHIP_START_TIME-} ]]; then
-            # An integer variable: the float milliseconds get truncated.
-            local -i now=$(( EPOCHREALTIME * 1000 ))
-            export CMD_DURATION_MS=$(( now - STARSHIP_START_TIME ))
-        else
-            export CMD_DURATION_MS=0
-        fi
-        return $exit_code
-    }
-    precmd_functions=(_starship_vars $precmd_functions)
+    # starship's own hook sets them as shell variables (the prompt is drawn after all the hooks): export them, from a hook after it.
+    _starship_vars() { export LAST_EXIT_CODE=${STARSHIP_CMD_STATUS:-0} CMD_DURATION_MS=${STARSHIP_DURATION:-0}; }
+    precmd_functions+=(_starship_vars)
 fi
 
 # The plugins that must come after everything else (fzf-tab, autosuggestions, syntax-highlighting), installed by Home Manager.

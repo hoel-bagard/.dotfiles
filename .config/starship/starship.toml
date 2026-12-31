@@ -92,7 +92,7 @@ time_format = "%T"
 style = "fg:color_black bg:color_white"
 format = '[ $time ]($style)'
 
-# The exit code and duration of the last command come from $LAST_EXIT_CODE and $CMD_DURATION_MS: set by nushell itself, and by .zshrc and .bashrc.
+# The exit code and duration of the last command come from $LAST_EXIT_CODE and $CMD_DURATION_MS: set by nushell itself, and by .zshrc (bash has no right prompt).
 # ✔ after a success, the code and ✘ after a failure.
 [custom.status_ok]
 when = '[ "${LAST_EXIT_CODE:-0}" = 0 ]'
