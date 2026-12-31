@@ -4,10 +4,9 @@ let
   omz = "${pkgs.oh-my-zsh}/share/oh-my-zsh";
 in
 {
-  # Sourced by .zshrc before oh-my-zsh: the prompt, the completion definitions, and oh-my-zsh's plugins.
+  # Sourced by .zshrc before oh-my-zsh: the completion definitions, and oh-my-zsh's plugins.
   # oh-my-zsh then runs compinit, which picks up every completion on `fpath`.
   xdg.dataFile."zsh/nix-plugins.zsh".text = ''
-    source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
     fpath+=(${pkgs.zsh-completions}/share/zsh/site-functions)
 
     # oh-my-zsh, loaded afterwards by oh-my-zsh.zsh, from $ZSH.

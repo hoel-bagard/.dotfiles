@@ -1,6 +1,7 @@
 {
   imports = [
     ./packages.nix
+    ./starship.nix
     ./tmux.nix
     ./zsh.nix
   ];
