@@ -8,8 +8,7 @@ format = """
 ${env_var}\
 $os\
 [ ](bg:color_blue fg:color_white)\
-${custom.dir_icon}\
-$directory\
+${custom.dir}\
 ${custom.git} \
 """
 
@@ -66,20 +65,17 @@ Ubuntu = "󰕈"
 CentOS = ""
 Linux = "󰌽"
 
-# Full paths, not shortened (like powerlevel10k, which only shortened paths over 80 characters).
-[directory]
-truncate_to_repo = false
-truncation_length = 0
-use_os_path_sep = true
-style = "bg:color_blue fg:color_white"
-format = "[$path]($style)"
-
-# Folder icon, like powerlevel10k: a lock if the folder isn't writable, otherwise home, inside home, elsewhere.
-[custom.dir_icon]
+[custom.dir]
 when = true
 shell = ["sh"]
-command = 'if [ ! -w "$PWD" ]; then echo ""; else case "$PWD" in "$HOME") echo "" ;; "$HOME"/*) echo "" ;; *) echo "" ;; esac; fi'
-format = "[$output ](bg:color_blue fg:color_white)"
+command = '''
+if [ ! -w "$PWD" ]; then icon=""; else case "$PWD" in "$HOME") icon="" ;; "$HOME"/*) icon="" ;; *) icon="" ;; esac; fi
+case "$PWD" in "$HOME") path="~" ;; "$HOME"/*) path="~${PWD#"$HOME"}" ;; *) path=$PWD ;; esac
+case "$path" in "~" | /) parent="" last=$path ;; *) parent="${path%/*}/" last="${path##*/}" ;; esac
+printf '%s %s\033[1m%s\033[22m' "$icon" "$parent" "$last"
+'''
+format = "[$output]($style)"
+style = "bg:color_blue fg:color_white"
 
 # The dotfiles repo's work tree is ~, so every folder under ~ is inside it: for that repo, only show git in ~ itself and in folders with files it tracks (not ~/work, ~/Downloads...).
 [custom.git]
