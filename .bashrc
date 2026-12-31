@@ -19,11 +19,19 @@ shopt -s globstar     # ** pattern for recursive matches
 if command -v starship >/dev/null; then
 	export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
 	eval "$(starship init bash)"
-	# starship.toml's custom.status shows the last exit code from $LAST_EXIT_CODE. Set it before each prompt.
+	# starship.toml's custom modules read the last command's exit code and duration from $LAST_EXIT_CODE and $CMD_DURATION_MS, which nushell sets.
+	# Set them here too, first thing before each prompt (starship records the command's start time in $STARSHIP_START_TIME, and unsets it once used).
 	# It returns the same status, so starship still sees the real one.
-	_last_exit_code() {
-		export LAST_EXIT_CODE=$?
-		return $LAST_EXIT_CODE
+	_starship_vars() {
+		local exit_code=$? now
+		export LAST_EXIT_CODE=$exit_code
+		if [[ -n ${STARSHIP_START_TIME-} ]]; then
+			now=${EPOCHREALTIME/[.,]/}
+			export CMD_DURATION_MS=$((now / 1000 - STARSHIP_START_TIME))
+		else
+			export CMD_DURATION_MS=0
+		fi
+		return $exit_code
 	}
-	PROMPT_COMMAND="_last_exit_code;${PROMPT_COMMAND}"
+	PROMPT_COMMAND="_starship_vars;${PROMPT_COMMAND}"
 fi
