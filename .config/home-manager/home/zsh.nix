@@ -4,7 +4,7 @@ let
   omz = "${pkgs.oh-my-zsh}/share/oh-my-zsh";
 in
 {
-  # Sourced by .zshrc: the plugins, in order.
+  # Sourced by .zshrc: the plugins, in this order (the one used with zinit).
   xdg.dataFile."zsh/nix-plugins.zsh".text = ''
     source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
     source ${pkgs.zsh-syntax-highlighting}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
@@ -34,7 +34,7 @@ in
     # Used by the zsh config itself.
     fastfetch
     fzf
-    gettext # envsubst, for ~/.env
+    gettext # provides envsubst, which env.zsh uses to expand the variables in ~/.env
     zoxide
   ];
 
