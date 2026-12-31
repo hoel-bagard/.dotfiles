@@ -23,6 +23,8 @@ let
         home.homeDirectory = "/home/hoel";
         # Integration with a non-NixOS distribution: XDG data dirs (desktop entries, icons), locales and terminfo from nixpkgs.
         targets.genericLinux.enable = true;
+        # No graphical programs come from Nix, so no need for its GPU driver setup.
+        targets.genericLinux.gpu.enable = false;
       };
     };
 in
