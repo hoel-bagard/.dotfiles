@@ -10,7 +10,7 @@ in
     source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
     fpath+=(${pkgs.zsh-completions}/share/zsh/site-functions)
 
-    # oh-my-zsh plugins. oh-my-zsh itself is loaded afterwards by oh-my-zsh.zsh, from $ZSH.
+    # oh-my-zsh, loaded afterwards by oh-my-zsh.zsh, from $ZSH.
     export ZSH=${omz}
     # $ZSH is read-only (in /nix/store), so caches and generated completions go to ~/.cache.
     export ZSH_CACHE_DIR="''${XDG_CACHE_HOME:-$HOME/.cache}/oh-my-zsh"
@@ -18,13 +18,10 @@ in
     # Updates come with nixpkgs.
     zstyle ':omz:update' mode disabled
 
-    for plugin in git sudo rsync colorize docker; do
-      source ${omz}/plugins/$plugin/$plugin.plugin.zsh
-    done
+    # Loaded by oh-my-zsh itself (after its compinit: the plugins register completions with compdef, which compinit defines).
+    plugins+=(git sudo rsync colorize docker)
     if [ -f /etc/arch-release ]; then
-      for plugin in archlinux command-not-found; do
-        source ${omz}/plugins/$plugin/$plugin.plugin.zsh
-      done
+      plugins+=(archlinux command-not-found)
     fi
   '';
 
