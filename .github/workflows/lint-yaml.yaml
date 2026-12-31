@@ -26,9 +26,9 @@ jobs:
         # We could get the yamlfmt binary directly from the releases, and avoid setting up go, but that would
         # lead to a "dirty" workspace (yamlfmt binary, its README, etc...), hence the go setup.
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
-          go-version: "1.22"
+          go-version: "stable"
           cache: false
 
       - name: Install yamlfmt
