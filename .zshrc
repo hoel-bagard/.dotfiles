@@ -1,5 +1,7 @@
 # Keep fastfetch before the Powerlevel10k instant prompt.
-fastfetch
+if (( $+commands[fastfetch] )); then
+    fastfetch
+fi
 
 # Powerlevel10k, keep it here.
 source $HOME/.config/zsh/p10k.zsh
@@ -19,11 +21,9 @@ bindkey "^x^e" edit-command-line
 autoload -Uz zmv
 alias zcp='zmv -C'  # Copy with patterns
 
-# Install plugins using zinit, unless Nix (Home Manager) already provides them.
+# Load the plugins, installed by Home Manager (see ~/.config/home-manager/home/zsh.nix). Without it, zsh runs without plugins.
 if [ -f "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/nix-plugins.zsh" ]; then
     source "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/nix-plugins.zsh"
-else
-    source $HOME/.config/zsh/zinit.zsh
 fi
 
 # Source oh-my-zsh and load the oh-my-zsh plugins.
