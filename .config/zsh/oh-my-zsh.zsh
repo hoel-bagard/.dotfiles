@@ -1,5 +1,5 @@
 # Standard plugins can be found in $ZSH/plugins/
-# vi-mode is in oh-my-zsh's own plugin list: it didn't work properly when loaded through zinit.
+# vi-mode does not work properly when installed through zinit.
 plugins=(
     vi-mode
 )
