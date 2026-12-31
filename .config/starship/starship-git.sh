@@ -22,6 +22,14 @@ UNMERGED_SYMBOL="="
 AHEAD_SYMBOL="⇡"
 BEHIND_SYMBOL="⇣"
 
+# No git segment outside a repo, nor for the dotfiles repo (work tree ~) in folders it doesn't track (~/work, ~/Downloads...), except ~ itself.
+# The folder segment then ends here, with its own end cap.
+top=$(git rev-parse --show-toplevel 2>/dev/null)
+if [[ -z $top || ($top == "$HOME" && $PWD != "$HOME" && -z $(git ls-files -- . | head -n 1)) ]]; then
+    echo -e "${FG_COLOR}${BLUE}${RESET}"
+    exit 0
+fi
+
 status=""
 GIT_STATUS=$(git status --porcelain -b 2>/dev/null || echo "")
 
