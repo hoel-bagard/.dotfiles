@@ -11,7 +11,8 @@ else
     echo "usage: home-switch <profile> (no profile remembered yet on this machine)" >&2
     exit 1
 fi
-out=$(nix-build --no-out-link "$HOME/.config/home-manager" --attr "$profile.activationPackage")
+# Empty NIX_PATH: everything comes from the pinned inputs, and Nix would otherwise warn about the missing channels it lists by default.
+out=$(NIX_PATH="" nix-build --no-out-link "$HOME/.config/home-manager" --attr "$profile.activationPackage")
 "$out/activate"
 mkdir -p "$(dirname "$state")"
 echo "$profile" >"$state"
