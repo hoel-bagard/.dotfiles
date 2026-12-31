@@ -5,7 +5,7 @@ let
 in
 {
   # Sourced by .zshrc before oh-my-zsh: the prompt, the completion definitions, and oh-my-zsh's plugins.
-  # oh-my-zsh then runs compinit, which picks up every completion on `fpath` (zsh-completions' included).
+  # oh-my-zsh then runs compinit, which picks up every completion on `fpath`.
   xdg.dataFile."zsh/nix-plugins.zsh".text = ''
     source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
     fpath+=(${pkgs.zsh-completions}/share/zsh/site-functions)
@@ -28,7 +28,7 @@ in
     fi
   '';
 
-  # Sourced at the end of .zshrc, in this order (from each plugin's docs): fzf-tab needs compinit to have run, and must come before the plugins that wrap widgets; zsh-syntax-highlighting must be the last plugin.
+  # Sourced at the end of .zshrc, in this order: fzf-tab needs compinit to have run, and must come before the plugins that wrap widgets. zsh-syntax-highlighting must be the last plugin.
   xdg.dataFile."zsh/nix-plugins-after.zsh".text = ''
     source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
     source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh
