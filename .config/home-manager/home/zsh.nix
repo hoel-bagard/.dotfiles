@@ -4,15 +4,13 @@ let
   omz = "${pkgs.oh-my-zsh}/share/oh-my-zsh";
 in
 {
-  # Sourced by .zshrc: the plugins, in this order.
+  # Sourced by .zshrc before oh-my-zsh: the prompt, the completion definitions, and oh-my-zsh's plugins.
+  # oh-my-zsh then runs compinit, which picks up every completion on `fpath`.
   xdg.dataFile."zsh/nix-plugins.zsh".text = ''
     source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
-    source ${pkgs.zsh-syntax-highlighting}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
     fpath+=(${pkgs.zsh-completions}/share/zsh/site-functions)
-    source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-    source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
 
-    # oh-my-zsh plugins. oh-my-zsh itself is loaded afterwards by oh-my-zsh.zsh, from $ZSH.
+    # oh-my-zsh, loaded afterwards by oh-my-zsh.zsh, from $ZSH.
     export ZSH=${omz}
     # $ZSH is read-only (in /nix/store), so caches and generated completions go to ~/.cache.
     export ZSH_CACHE_DIR="''${XDG_CACHE_HOME:-$HOME/.cache}/oh-my-zsh"
@@ -20,14 +18,18 @@ in
     # Updates come with nixpkgs.
     zstyle ':omz:update' mode disabled
 
-    for plugin in git sudo rsync colorize docker; do
-      source ${omz}/plugins/$plugin/$plugin.plugin.zsh
-    done
+    # Loaded by oh-my-zsh itself (after its compinit: the plugins register completions with compdef, which compinit defines).
+    plugins+=(git sudo rsync colorize docker)
     if [ -f /etc/arch-release ]; then
-      for plugin in archlinux command-not-found; do
-        source ${omz}/plugins/$plugin/$plugin.plugin.zsh
-      done
+      plugins+=(archlinux command-not-found)
     fi
+  '';
+
+  # Sourced at the end of .zshrc, in this order: fzf-tab needs compinit to have run, and must come before the plugins that wrap widgets. zsh-syntax-highlighting must be the last plugin.
+  xdg.dataFile."zsh/nix-plugins-after.zsh".text = ''
+    source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
+    source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+    source ${pkgs.zsh-syntax-highlighting}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
   '';
 
   home.packages = with pkgs; [

@@ -9,9 +9,6 @@ source $HOME/.config/zsh/p10k.zsh
 # Set environment variables/settings.
 source $HOME/.config/zsh/env.zsh
 
-# Load completions.
-autoload -Uz compinit && compinit
-
 # Edit the current command line in neovim.
 autoload -z edit-command-line
 zle -N edit-command-line
@@ -26,7 +23,7 @@ if [ -f "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/nix-plugins.zsh" ]; then
     source "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/nix-plugins.zsh"
 fi
 
-# Source oh-my-zsh and load the oh-my-zsh plugins.
+# Source oh-my-zsh and load the oh-my-zsh plugins. It also runs compinit.
 source $HOME/.config/zsh/oh-my-zsh.zsh
 
 # Set-up various tools.
@@ -48,6 +45,11 @@ fi
 
 if [ -f $HOME/.config/xc-dotfiles/aliases.zsh ]; then
     source $HOME/.config/xc-dotfiles/aliases.zsh
+fi
+
+# The plugins that must come after everything else (fzf-tab, autosuggestions, syntax-highlighting), installed by Home Manager.
+if [ -f "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/nix-plugins-after.zsh" ]; then
+    source "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/nix-plugins-after.zsh"
 fi
 
 typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet
