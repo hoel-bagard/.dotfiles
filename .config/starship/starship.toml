@@ -13,23 +13,25 @@ $directory\
 ${custom.git} \
 """
 
-# Right prompt, in powerlevel10k's order. Each segment starts with its own rounded edge, so any of them can be missing.
+# Right prompt, in powerlevel10k's order.
+# Each segment starts with a separator drawn on `prev_bg`, the background of whatever was drawn just before, so segments join without gaps.
+# `( … )` is a conditional group: drawn only if the module in it shows something, so a missing segment leaves no separator behind.
 right_format = """
 ${custom.status_ok}\
-${custom.status_error}\
-${custom.cmd_duration}\
-$jobs\
+([](fg:color_red bg:prev_bg)${custom.status_error})\
+([](fg:color_yellow bg:prev_bg)${custom.cmd_duration})\
+([](fg:color_cyan bg:prev_bg)$jobs)\
 $direnv\
-$python\
-$c\
-$cpp\
-$java\
-$rust\
-$aws\
-(${username}${hostname}[ ](bg:color_black))\
-$nix_shell\
-$character\
-[](fg:color_white)\
+([](fg:color_green bg:prev_bg)$python)\
+([](fg:color_c bg:prev_bg)$c)\
+([](fg:color_c bg:prev_bg)$cpp)\
+([](fg:color_java bg:prev_bg)$java)\
+([](fg:color_rust bg:prev_bg)$rust)\
+([](fg:color_orange bg:prev_bg)$aws)\
+${username}${hostname}\
+([](fg:color_blue bg:prev_bg)$nix_shell)\
+([](fg:color_green bg:prev_bg)$character)\
+[](fg:color_white bg:prev_bg)\
 $time\
 """
 
@@ -72,16 +74,18 @@ use_os_path_sep = true
 style = "bg:color_blue fg:color_white"
 format = "[$path]($style)"
 
-# Folder icon, like powerlevel10k: home, inside home, elsewhere.
+# Folder icon, like powerlevel10k: a lock if the folder isn't writable, otherwise home, inside home, elsewhere.
 [custom.dir_icon]
 when = true
 shell = ["sh"]
-command = 'case "$PWD" in "$HOME") echo "" ;; "$HOME"/*) echo "" ;; *) echo "" ;; esac'
+command = 'if [ ! -w "$PWD" ]; then echo ""; else case "$PWD" in "$HOME") echo "" ;; "$HOME"/*) echo "" ;; *) echo "" ;; esac; fi'
 format = "[$output ](bg:color_blue fg:color_white)"
 
+# The dotfiles repo's work tree is ~, so every folder under ~ is inside it: for that repo, only show git in ~ itself and in folders with files it tracks (not ~/work, ~/Downloads...).
 [custom.git]
 description = "git status which calls git directly"
-when = true
+when = 'top=$(git rev-parse --show-toplevel 2>/dev/null) && { [ "$top" != "$HOME" ] || [ "$PWD" = "$HOME" ] || [ -n "$(git ls-files -- . | head -n 1)" ]; }'
+shell = ["sh"]
 require_repo = true
 command = "bash ~/.config/starship/starship-git.sh"
 format = "$output"
@@ -99,25 +103,25 @@ format = '[ $time ]($style)'
 when = '[ "${LAST_EXIT_CODE:-0}" = 0 ]'
 shell = ["sh"]
 command = "echo ✔"
-format = "[](fg:color_black)[ $output ](fg:color_green bg:color_black)"
+format = "[ $output ](fg:color_green)"
 
 [custom.status_error]
 when = '[ "${LAST_EXIT_CODE:-0}" != 0 ]'
 shell = ["sh"]
 command = 'echo "$LAST_EXIT_CODE✘"'
-format = "[](fg:color_red)[ $output ](fg:color_yellow bg:color_red)"
+format = "[ $output ](fg:color_yellow bg:color_red)"
 
 # From 3 seconds, as `1h 30m 18s` (starship's own cmd_duration writes `1h30m18s`).
 [custom.cmd_duration]
 when = '[ "${CMD_DURATION_MS:-0}" -ge 3000 ]'
 shell = ["sh"]
 command = 's=$((CMD_DURATION_MS / 1000)); out=""; [ $s -ge 86400 ] && out="$((s / 86400))d "; [ $s -ge 3600 ] && out="$out$((s % 86400 / 3600))h "; [ $s -ge 60 ] && out="$out$((s % 3600 / 60))m "; echo "$out$((s % 60))s"'
-format = "[](fg:color_yellow)[  $output ](fg:color_black bg:color_yellow)"
+format = "[  $output ](fg:color_black bg:color_yellow)"
 
 # Background jobs (Ctrl-Z, &).
 [jobs]
 symbol = ""
-format = "[](fg:color_black)[ $symbol ](fg:color_cyan bg:color_black)"
+format = "[ $symbol ](fg:color_black bg:color_cyan)"
 
 # A direnv .envrc in this folder or above: nothing more when loaded, a word when it isn't.
 [direnv]
@@ -128,29 +132,29 @@ unloaded_msg = " not loaded"
 allowed_msg = ""
 not_allowed_msg = " not allowed"
 denied_msg = " denied"
-format = "[](fg:color_black)[ $symbol$loaded$allowed ](fg:color_yellow bg:color_black)"
+format = "[ $symbol$loaded$allowed ](fg:color_yellow)"
 
 # user@host, only over SSH or as root (yellow, red for root).
 [username]
-style_user = "fg:color_yellow bg:color_black"
-style_root = "fg:color_red bg:color_black"
-format = "[](fg:color_black)[ $user]($style)"
+style_user = "fg:color_yellow"
+style_root = "fg:color_red"
+format = "[ $user]($style)"
 
 [hostname]
-style = "fg:color_yellow bg:color_black"
-format = "[@$hostname]($style)"
+style = "fg:color_yellow"
+format = "[@$hostname ]($style)"
 
 # Inside a Nix shell (nix-shell, or `use nix` with direnv).
 [nix_shell]
 symbol = ""
-format = "[](fg:color_blue)[ $symbol( $name) ](fg:color_black bg:color_blue)"
+format = "[ $symbol( $name) ](fg:color_black bg:color_blue)"
 
 # Vi mode: a NORMAL bar in normal mode, nothing while typing (starship only tells the other vi modes apart in fish).
 [character]
 format = "$symbol"
 success_symbol = ""
 error_symbol = ""
-vimcmd_symbol = "[](fg:color_green)[ NORMAL ](fg:color_black bg:color_green)"
+vimcmd_symbol = "[ NORMAL ](fg:color_black bg:color_green)"
 
 [env_var.NU_OVERLAYS]
 format = """📌 Overlays: [($env_value)]($style)\n"""
@@ -160,32 +164,32 @@ style = 'red'
 [c]
 symbol = "ℂ"
 style = "bg:color_c"
-format = '[](fg:color_c)[$symbol $name $version ]($style)'
+format = '[$symbol $name $version ]($style)'
 
 [cpp]
 symbol = "ℂ"
 style = "bg:color_c"
-format = '[](fg:color_c)[$symbol $name $version ]($style)'
+format = '[$symbol $name $version ]($style)'
 disabled = false
 
 [java]
 symbol = ""
 style = "bg:color_java"
-format = '[](fg:color_java)[$symbol $version ]($style)'
+format = '[$symbol $version ]($style)'
 
 # The virtualenv's name and the version, e.g. `venv-3.13`.
 [python]
 symbol = ""
 version_format = '${major}.${minor}'
 style = "bg:color_green fg:color_black"
-format = '[](fg:color_green)[$symbol (${virtualenv}-)$version ]($style)'
+format = '[$symbol (${virtualenv}-)$version ]($style)'
 
 [rust]
 version_format = 'v${major}.${minor}'
 symbol = ""
 style = "bg:color_rust"
-format = '[](fg:color_rust)[$symbol $version ]($style)'
+format = '[$symbol $version ]($style)'
 
 [aws]
 style = "bg:color_orange fg:color_black"
-format = '[](fg:color_orange)[$symbol($profile)(/$region) ]($style)'
+format = '[$symbol($profile)(/$region) ]($style)'
