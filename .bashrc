@@ -22,7 +22,8 @@ if command -v starship >/dev/null; then
 	# starship.toml's custom.status shows the last exit code from $LAST_EXIT_CODE, which nushell sets: set it here too, first in PROMPT_COMMAND.
 	# It returns the same status, so starship still sees the real one.
 	_last_exit_code() {
-		export LAST_EXIT_CODE=$?; return $LAST_EXIT_CODE
+		export LAST_EXIT_CODE=$?
+		return $LAST_EXIT_CODE
 	}
 	PROMPT_COMMAND="_last_exit_code;${PROMPT_COMMAND}"
 fi
