@@ -2,6 +2,8 @@
 { pkgs, ... }:
 {
   home.packages = with pkgs; [
+    # Prompt, for zsh, bash and nushell (config: .config/starship/starship.toml).
+    starship
     # Files and search.
     bat
     eza
