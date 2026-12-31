@@ -33,4 +33,4 @@ jobs:
           echo "Installed shfmt version $(shfmt --version)"
 
       - name: Run shfmt
-        run: shfmt .bashrc
+        run: shfmt -d .bashrc
