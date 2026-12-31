@@ -19,10 +19,10 @@ in
     mkdir -p "$ZSH_CACHE_DIR/completions"
     # Updates come with nixpkgs.
     zstyle ':omz:update' mode disabled
+
     for plugin in git sudo rsync colorize docker; do
       source ${omz}/plugins/$plugin/$plugin.plugin.zsh
     done
-    # Arch only: pacman aliases, and package suggestions for unknown commands (with pkgfile, from pacman).
     if [ -f /etc/arch-release ]; then
       for plugin in archlinux command-not-found; do
         source ${omz}/plugins/$plugin/$plugin.plugin.zsh
