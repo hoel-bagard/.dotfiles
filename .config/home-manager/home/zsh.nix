@@ -4,13 +4,11 @@ let
   omz = "${pkgs.oh-my-zsh}/share/oh-my-zsh";
 in
 {
-  # Sourced by .zshrc: the plugins, in this order.
+  # Sourced by .zshrc before oh-my-zsh: the prompt, the completion definitions, and oh-my-zsh's plugins.
+  # oh-my-zsh then runs compinit, which picks up every completion on `fpath` (zsh-completions' included).
   xdg.dataFile."zsh/nix-plugins.zsh".text = ''
     source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
-    source ${pkgs.zsh-syntax-highlighting}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
     fpath+=(${pkgs.zsh-completions}/share/zsh/site-functions)
-    source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-    source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
 
     # oh-my-zsh plugins. oh-my-zsh itself is loaded afterwards by oh-my-zsh.zsh, from $ZSH.
     export ZSH=${omz}
@@ -28,6 +26,13 @@ in
         source ${omz}/plugins/$plugin/$plugin.plugin.zsh
       done
     fi
+  '';
+
+  # Sourced at the end of .zshrc, in this order (from each plugin's docs): fzf-tab needs compinit to have run, and must come before the plugins that wrap widgets; zsh-syntax-highlighting must be the last plugin.
+  xdg.dataFile."zsh/nix-plugins-after.zsh".text = ''
+    source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
+    source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+    source ${pkgs.zsh-syntax-highlighting}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
   '';
 
   home.packages = with pkgs; [
