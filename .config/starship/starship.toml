@@ -12,7 +12,7 @@ ${custom.dir}\
 ${custom.git} \
 """
 
-# Right prompt, in powerlevel10k's order.
+# Right prompt.
 # Each segment starts with a separator drawn on `prev_bg`, the background of whatever was drawn just before, so segments join without gaps.
 # `( … )` is a conditional group: drawn only if the module in it shows something, so a missing segment leaves no separator behind.
 right_format = """
@@ -74,7 +74,6 @@ case "$PWD" in "$HOME") path="~" ;; "$HOME"/*) path="~${PWD#"$HOME"}" ;; *) path
 case "$path" in "~" | /) parent="" last=$path ;; *) parent="${path%/*}/" last="${path##*/}" ;; esac
 printf '%s %s\033[1m%s\033[22m' "$icon" "$parent" "$last"
 '''
-# The trailing space: the same padding as powerlevel10k.
 format = "[$output ]($style)"
 style = "bg:color_blue fg:color_white"
 
