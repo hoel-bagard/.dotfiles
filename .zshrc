@@ -1,4 +1,3 @@
-# System summary at each new shell.
 if (( $+commands[fastfetch] )); then
     fastfetch
 fi
