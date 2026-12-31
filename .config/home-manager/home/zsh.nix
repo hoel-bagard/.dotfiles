@@ -38,9 +38,9 @@ in
     zoxide
   ];
 
-  # The hook is in the dotfiles (tools/direnv.zsh). nix-direnv caches `use nix` environments.
+  # Install dirvenv, the shell hook that runs direnv is in .config/zsh/tools/direnv.zsh.
   programs.direnv = {
     enable = true;
-    nix-direnv.enable = true;
+    nix-direnv.enable = true; # caches `use nix` environments.
   };
 }
