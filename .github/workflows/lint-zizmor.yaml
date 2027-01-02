@@ -11,14 +11,9 @@ on:
     paths:
       - ".github/workflows/**.yaml"
       - ".github/dependabot.yaml"
-      - "shell.nix"
-      - ".tack/pins.lock.json"
 
 permissions:
   contents: read
-
-env:
-  NIX_BUILD_SHELL: bash
 
 jobs:
   zizmor:
@@ -33,4 +28,7 @@ jobs:
         uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
 
       - name: Run zizmor
-        run: nix-shell --run "zizmor ."
+        # With a token, zizmor also runs its online audits (e.g. impostor-commit: each pinned commit belongs to the action's repository).
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: nix run nixpkgs#zizmor -- .
