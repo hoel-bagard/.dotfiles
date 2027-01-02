@@ -19,7 +19,6 @@
     htop
     # Git.
     delta
-    gnupg
     # LLMs
     opencode
     # Data and scripting.
