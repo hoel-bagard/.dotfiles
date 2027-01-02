@@ -1,9 +1,9 @@
 ---@type LazyPluginSpec
 return {
     "3rd/image.nvim",
-    -- Its magick rock is built by hererocks/luarocks, which doesn't work on NixOS (no python3, ImageMagick not in a standard path).
-    cond = not vim.g.nixos,
     opts = {
+        -- The default: converts images with ImageMagick's `magick` command (installed by Home Manager), not the magick Lua rock.
+        processor = "magick_cli",
         integrations = {
             markdown = {
                 enabled = false,
