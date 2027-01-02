@@ -1,6 +1,5 @@
 -- Java language configuration (LSP only)
 -- LSP: jdtls
--- Note: The nvim-java plugin is configured separately in lua/plugins/java.lua
 
 ---@type LazyPluginSpec[]
 return {

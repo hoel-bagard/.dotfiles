@@ -1,5 +1,5 @@
 -- LSP Configuration
--- Core LSP setup: keymaps, LspAttach autocmd, capabilities, Mason orchestration.
+-- Core LSP setup: keymaps, LspAttach autocmd, capabilities. The servers themselves are installed by Home Manager (.config/home-manager).
 -- Server-specific configurations are in lua/plugins/languages/*.lua
 
 -- Shared capabilities (includes nvim-cmp completion capabilities)
@@ -26,9 +26,6 @@ _G.LspCapabilities = get_capabilities
 return {
     "neovim/nvim-lspconfig",
     dependencies = {
-        "williamboman/mason.nvim",
-        "williamboman/mason-lspconfig.nvim",
-        "WhoIsSethDaniel/mason-tool-installer.nvim",
         "hrsh7th/cmp-nvim-lsp",
         "hrsh7th/cmp-buffer",
         "hrsh7th/cmp-path",
@@ -97,37 +94,5 @@ return {
                 end
             end,
         })
-
-        -- Tools to install (formatters, linters, LSP servers)
-        local ensure_installed = {
-            -- Formatters
-            "stylua",
-            "prettier",
-            "shfmt",
-            "taplo",
-            "yamlfmt",
-            "google-java-format",
-            "rustywind",
-            "nixfmt",
-            -- Linters
-            "actionlint",
-            "hadolint",
-            "shellcheck",
-            -- LSP servers
-            "bash-language-server",
-            "typos-lsp",
-            "graphql-language-service-cli",
-            "omnisharp",
-            "tailwindcss-language-server",
-            "json-lsp",
-            "yaml-language-server",
-            -- "nil",
-        }
-
-        if not vim.g.nixos then
-            require("mason").setup()
-            require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
-            require("mason-lspconfig").setup({ ensure_installed = {}, automatic_installation = false })
-        end
     end,
 }
