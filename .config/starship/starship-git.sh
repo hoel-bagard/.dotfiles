@@ -30,63 +30,48 @@ if [[ -z $top || ($top == "$HOME" && $PWD != "$HOME" && -z $(git ls-files -- . |
     exit 0
 fi
 
+# Everything comes from one git command: the branch, how far it is ahead/behind its upstream, the stash count, and the changed files (one line each).
+# See "Porcelain Format Version 2" in `man git-status`.
+ahead_count=0 behind_count=0 stash_count=0 untracked_count=0 staged_count=0 modified_count=0 renamed_count=0 deleted_count=0 unmerged_count=0
+branch_name="" oid=""
+while IFS= read -r line; do
+    case $line in
+    "# branch.oid "*) oid=${line#\# branch.oid } ;;
+    "# branch.head "*) branch_name=${line#\# branch.head } ;;
+    "# branch.ab "*)
+        read -r ahead behind <<<"${line#\# branch.ab }"
+        ahead_count=${ahead#+} behind_count=${behind#-}
+        ;;
+    "# stash "*) stash_count=${line#\# stash } ;;
+    "? "*) ((untracked_count++)) ;;
+    [12u]" "*)
+        # XY: the status in the index (X) and in the work tree (Y), "." for unchanged. Same codes as `git status --short`, with "." instead of " ".
+        xy=${line:2:2}
+        xy=${xy//./ }
+        [[ $xy =~ ^[AMDU][\ MD]$ ]] && ((staged_count++))
+        [[ $xy =~ ^[\ MARC]M$ ]] && ((modified_count++))
+        [[ $xy =~ ^R[\ MD]$ ]] && ((renamed_count++))
+        [[ $xy =~ ^[MARCDU\ ]D$|^D[\ UM]$ ]] && ((deleted_count++))
+        [[ $xy =~ ^(U[UDA]|AA|DD|[DA]U)$ ]] && ((unmerged_count++))
+        ;;
+    esac
+done < <(git status --porcelain=v2 --branch --show-stash 2>/dev/null)
+
 status=""
-GIT_STATUS=$(git status --porcelain -b 2>/dev/null || echo "")
+[[ $ahead_count -ge 1 ]] && status="${status} ${AHEAD_SYMBOL}${ahead_count}"
+[[ $behind_count -ge 1 ]] && status="${status} ${BEHIND_SYMBOL}${behind_count}"
+[[ $stash_count -ge 1 ]] && status="${status} ${STASHED_SYMBOL}${stash_count}"
+[[ $untracked_count -ge 1 ]] && status="${status} ${UNTRACKED_SYMBOL}${untracked_count}"
+[[ $staged_count -ge 1 ]] && status="${status} ${ADDED_SYMBOL}${staged_count}"
+[[ $modified_count -ge 1 ]] && status="${status} ${MODIFIED_SYMBOL}${modified_count}"
+[[ $renamed_count -ge 1 ]] && status="${status} ${RENAMED_SYMBOL}${renamed_count}"
+[[ $deleted_count -ge 1 ]] && status="${status} ${DELETED_SYMBOL}${deleted_count}"
+[[ $unmerged_count -ge 1 ]] && status="${status} ${UNMERGED_SYMBOL}${unmerged_count}"
 
-# Check whether the branch is ahead/behind its upstream (not origin's default branch). Nothing when it has no upstream.
-if counts=$(git rev-list --left-right --count '@{upstream}...HEAD' 2>/dev/null); then
-    read -r behind_count ahead_count <<<"$counts"
-    if [[ $ahead_count -ge 1 ]]; then
-        status="${status} ${AHEAD_SYMBOL}${ahead_count}"
-    fi
-    if [[ $behind_count -ge 1 ]]; then
-        status="${status} ${BEHIND_SYMBOL}${behind_count}"
-    fi
+# A detached HEAD: its tag if it's exactly on one, otherwise the short commit hash.
+if [[ $branch_name == "(detached)" ]]; then
+    branch_name=$(git describe --tags --exact-match 2>/dev/null || echo "${oid:0:7}")
 fi
-
-# Check for stashes
-stash_count=$(git stash list | wc -l)
-if [[ $stash_count -ge 1 ]]; then
-    status="${status} ${STASHED_SYMBOL}${stash_count}"
-fi
-
-# Check for untracked files
-untracked_count=$(echo "$GIT_STATUS" | grep -c "^?? ")
-if [[ $untracked_count -ge 1 ]]; then
-    status="${status} ${UNTRACKED_SYMBOL}${untracked_count}"
-fi
-
-# Check for staged files
-staged_count=$(echo "$GIT_STATUS" | grep -c -E '^[AMDU][ MD] ')
-if [[ $staged_count -ge 1 ]]; then
-    status="${status} ${ADDED_SYMBOL}${staged_count}"
-fi
-
-# Check for modified files
-modified_count=$(echo "$GIT_STATUS" | grep -c -E '^[ MARC]M ')
-if [[ $modified_count -ge 1 ]]; then
-    status="${status} ${MODIFIED_SYMBOL}${modified_count}"
-fi
-
-# Check for renamed files
-renamed_count=$(echo "$GIT_STATUS" | grep -c -E '^R[ MD] ')
-if [[ $renamed_count -ge 1 ]]; then
-    status="${status} ${RENAMED_SYMBOL}${renamed_count}"
-fi
-
-# Check for deleted files
-deleted_count=$(echo "$GIT_STATUS" | grep -c -E '^[MARCDU ]D |^D[ UM] ')
-if [[ $deleted_count -ge 1 ]]; then
-    status="${status} ${DELETED_SYMBOL}${deleted_count}"
-fi
-
-# Check for unmerged files
-unmerged_count=$(echo "$GIT_STATUS" | grep -c -E '^(U[UDA] |AA |DD |[DA]U ) ')
-if [[ $unmerged_count -ge 1 ]]; then
-    status="${status} ${UNMERGED_SYMBOL}${unmerged_count}"
-fi
-
-branch_name=$(git symbolic-ref --short HEAD 2>/dev/null || git describe --tags --exact-match 2>/dev/null || git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 
 if [[ $modified_count -ge 1 || $deleted_count -ge 1 ]]; then
     output="${BG_COLOR}${ORANGE}${FG_COLOR}${BLUE}${FG_COLOR}${BLACK}   ${branch_name}${status}${FG_COLOR}${ORANGE}${BG_RESET}${RESET}"
