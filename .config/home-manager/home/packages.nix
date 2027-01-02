@@ -20,6 +20,8 @@
     # Git.
     delta
     gnupg
+    # AI coding agent (config: .config/opencode).
+    opencode
     # Data and scripting.
     jq
     python3Packages.ipython
