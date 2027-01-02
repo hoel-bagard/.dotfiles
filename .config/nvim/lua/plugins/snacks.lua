@@ -7,6 +7,13 @@ return {
     opts = {
         bigfile = { enabled = true },
 
+        -- Image viewer (kitty graphics protocol), converting images with ImageMagick's `magick` (installed by Home Manager).
+        -- Not inside documents (markdown, html...), only image files.
+        image = {
+            enabled = true,
+            doc = { enabled = false },
+        },
+
         dashboard = {
             sections = {
                 { section = "header" },

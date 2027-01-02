@@ -10,7 +10,8 @@ return {
                     "toggle_preview",
                     config = {
                         use_float = false,
-                        use_image_nvim = true,
+                        -- Images in the preview window, with snacks.nvim's image module.
+                        use_snacks_image = true,
                         -- title = 'Neo-tree Preview',
                     },
                 },
@@ -21,7 +22,6 @@ return {
         "nvim-lua/plenary.nvim",
         "nvim-tree/nvim-web-devicons", -- not strictly required, but recommended
         "MunifTanjim/nui.nvim",
-        { "3rd/image.nvim", opts = {} }, -- Optional image support in preview window.
     },
     cmd = "Neotree",
 }

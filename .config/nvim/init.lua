@@ -3,9 +3,6 @@ vim.g.maplocalleader = " "
 
 vim.g.have_nerd_font = true
 
--- On NixOS, some plugins don't work (e.g. image.nvim, which needs a Lua rock): they check this flag.
-vim.g.nixos = vim.uv.fs_stat("/etc/NIXOS") ~= nil
-
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
     vim.fn.system({
