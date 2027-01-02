@@ -60,36 +60,20 @@ return {
         local Placement = require("snacks.image.placement")
         local update = Placement.update
 
-        -- Whether a float on top of the window overlaps the image drawn at its top-left corner.
+        -- Whether a float is on top of the window (anywhere, to keep it simple).
         ---@param win integer
-        ---@param loc snacks.image.Loc
-        local function covered_by_float(win, loc)
+        local function covered_by_float(win)
             local zindex = vim.api.nvim_win_get_config(win).zindex or 0
-            local row, col = unpack(vim.api.nvim_win_get_position(win))
-            local bottom, right = row + loc.height, col + loc.width
-            for _, other in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+            return vim.iter(vim.api.nvim_tabpage_list_wins(0)):any(function(other)
                 local config = vim.api.nvim_win_get_config(other)
-                if config.relative ~= "" and not config.hide and (config.zindex or 50) > zindex then
-                    local r, c = unpack(vim.api.nvim_win_get_position(other))
-                    -- + 2: room for a border.
-                    local b, rt = r + vim.api.nvim_win_get_height(other) + 2, c + vim.api.nvim_win_get_width(other) + 2
-                    if r < bottom and row < b and c < right and col < rt then
-                        return true
-                    end
-                end
-            end
-            return false
+                return config.relative ~= "" and not config.hide and (config.zindex or 50) > zindex
+            end)
         end
 
         function Placement:update()
             if not Snacks.image.terminal.env().placeholders and self:valid() then
-                local state = self:state()
-                if
-                    #state.wins == 0
-                    or vim.iter(state.wins):any(function(win)
-                        return covered_by_float(win, state.loc)
-                    end)
-                then
+                local wins = self:state().wins
+                if #wins == 0 or vim.iter(wins):any(covered_by_float) then
                     if self._state then
                         Snacks.image.terminal.request({ a = "d", d = "i", i = self.img.id, p = self.id })
                         -- Forget what was drawn, so the image is drawn again when its window is visible again.
