@@ -115,17 +115,6 @@ format = "[  $output ](fg:color_black bg:color_yellow)"
 symbol = ""
 format = "[ $symbol ](fg:color_black bg:color_cyan)"
 
-# A direnv .envrc in this folder or above: nothing more when loaded, a word when it isn't.
-[direnv]
-disabled = false
-symbol = "▼"
-loaded_msg = ""
-unloaded_msg = " not loaded"
-allowed_msg = ""
-not_allowed_msg = " not allowed"
-denied_msg = " denied"
-format = "[ $symbol$loaded$allowed ](fg:color_yellow)"
-
 # user@host, only over SSH or as root (yellow, red for root).
 [username]
 style_user = "fg:color_yellow"
