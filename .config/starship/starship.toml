@@ -107,7 +107,7 @@ format = "[ $output ](fg:color_yellow bg:color_red)"
 [custom.cmd_duration]
 when = '[ "${CMD_DURATION_MS:-0}" -ge 3000 ]'
 shell = ["sh"]
-command = 's=$((CMD_DURATION_MS / 1000)); out=""; [ $s -ge 86400 ] && out="$((s / 86400))d "; [ $s -ge 3600 ] && out="$out$((s % 86400 / 3600))h "; [ $s -ge 60 ] && out="$out$((s % 3600 / 60))m "; echo "$out$((s % 60))s"'
+command = 's=$((CMD_DURATION_MS / 1000)); out=""; [ $s -ge 3600 ] && out="$((s / 3600))h "; [ $s -ge 60 ] && out="$out$((s % 3600 / 60))m "; echo "$out$((s % 60))s"'
 format = "[  $output ](fg:color_black bg:color_yellow)"
 
 # Background jobs.
