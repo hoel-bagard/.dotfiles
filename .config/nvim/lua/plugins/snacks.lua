@@ -52,6 +52,8 @@ return {
         gitbrowse = { enabled = true },
     },
 
+    --- This whole function is AI code to make the images part more usable on WezTerm.
+    --- Remove it if changing terminal or if snacks provides better support.
     config = function(_, opts)
         require("snacks").setup(opts)
 
