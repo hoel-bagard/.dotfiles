@@ -1,5 +1,6 @@
 {
   imports = [
+    ./gpg.nix
     ./neovim.nix
     ./packages.nix
     ./tmux.nix

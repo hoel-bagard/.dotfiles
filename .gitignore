@@ -58,10 +58,6 @@
 !.github/workflows
 !.github/workflows/*
 
-# GPG
-!.gnupg
-!.gnupg/gpg-agent.conf
-
 # ssh
 !.ssh
 !.ssh/config
