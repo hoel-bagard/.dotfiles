@@ -1,5 +1,5 @@
 -- Treesitter
--- Plugin specification for nvim-treesitter.
+-- Plugin specification for nvim-treesitter (its `main` branch: parsers and queries; highlighting and incremental selection are built into Neovim).
 -- Language-specific parsers are added via opts merging from lua/plugins/languages/*.lua
 
 ---@class plugins.treesitter.opts
@@ -8,73 +8,42 @@
 ---@type LazyPluginSpec
 return {
     "nvim-treesitter/nvim-treesitter",
+    -- The main branch doesn't support lazy-loading.
+    lazy = false,
     build = ":TSUpdate",
-    main = "nvim-treesitter",
+    -- Concatenate the languages' lists, instead of the last one replacing the others.
+    opts_extend = { "ensure_installed" },
     ---@type plugins.treesitter.opts
     opts = {
-        sync_install = false,
-        auto_install = true,
-
-        incremental_selection = {
-            enable = true,
-            keymaps = {
-                init_selection = "<M-w>", -- maps in normal mode to init the node/scope selection
-                node_incremental = "<M-w>", -- increment to the upper named parent
-                node_decremental = "<M-C-w>", -- decrement to the previous node
-                scope_incremental = "<M-e>", -- increment to the upper scope (as defined in locals.scm)
-            },
-        },
-
-        textobjects = {
-            select = {
-                enable = true,
-                -- Automatically jump forward to textobj, similar to targets.vim
-                lookahead = true,
-
-                keymaps = {
-                    -- You can use the capture groups defined in textobjects.scm
-                    ["af"] = { query = "@function.outer", desc = "Select [a]round [f]unction" },
-                    ["if"] = { query = "@function.inner", desc = "Select [i]nner [f]unction" },
-                    ["ac"] = { query = "@class.outer", desc = "Select [a]round [c]lass" },
-                    ["ic"] = { query = "@class.inner", desc = "Select [i]nner [c]lass" },
-                    ["as"] = {
-                        query = "@local.scope",
-                        query_group = "locals",
-                        desc = "Select [a]round language [s]cope",
-                    },
-                },
-            },
-        },
+        ensure_installed = { "vim", "vimdoc" },
     },
 
+    ---@param opts plugins.treesitter.opts
     config = function(_, opts)
+        -- Installs the missing parsers in the background (already installed ones are skipped).
+        require("nvim-treesitter").install(opts.ensure_installed)
+
         vim.api.nvim_create_autocmd("FileType", {
             callback = function()
-                -- Enable treesitter highlighting and disable regex syntax
-                pcall(vim.treesitter.start)
-                -- Enable treesitter-based indentation
-                vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                -- Enable treesitter highlighting and disable regex syntax, when the filetype has a parser
+                if pcall(vim.treesitter.start) then
+                    -- Enable treesitter-based indentation
+                    vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                end
             end,
         })
 
-        local ensureInstalled = {
-            "bash",
-            "vim",
-            "vimdoc",
-            "lua",
-            "python",
-            "rust",
-            "toml",
-            "yaml",
-            "json",
-            "just",
-        }
-        local alreadyInstalled = require("nvim-treesitter.config").get_installed()
-        local parsersToInstall = vim.iter(ensureInstalled)
-            :filter(function(parser)
-                return not vim.tbl_contains(alreadyInstalled, parser)
-            end)
-            :totable()
-        require("nvim-treesitter").install(parsersToInstall)
+        -- Incremental selection, with Neovim's built-in node selection (its `an` and `in` mappings are taken by mini.ai)
+        ---@param direction "parent"|"child"
+        local function select(direction)
+            return function()
+                if vim.fn.mode() == "n" then
+                    vim.cmd.normal({ "v", bang = true })
+                end
+                vim.treesitter.select(direction, vim.v.count1)
+            end
+        end
+        vim.keymap.set({ "n", "x" }, "<M-w>", select("parent"), { desc = "Select the parent treesitter node" })
+        vim.keymap.set("x", "<M-C-w>", select("child"), { desc = "Select the child treesitter node" })
     end,
 }
