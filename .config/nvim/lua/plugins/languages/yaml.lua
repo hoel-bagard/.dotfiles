@@ -6,14 +6,6 @@
 ---@type LazyPluginSpec[]
 return {
     {
-        "nvim-treesitter/nvim-treesitter",
-        ---@type plugins.treesitter.opts
-        opts = {
-            ensure_installed = { "yaml" },
-        },
-    },
-
-    {
         "neovim/nvim-lspconfig",
         dependencies = { "b0o/schemastore.nvim" },
         opts = function()

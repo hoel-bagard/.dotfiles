@@ -3,14 +3,6 @@
 ---@type LazyPluginSpec[]
 return {
     {
-        "nvim-treesitter/nvim-treesitter",
-        ---@type plugins.treesitter.opts
-        opts = {
-            ensure_installed = { "markdown", "markdown_inline" },
-        },
-    },
-
-    {
         "stevearc/conform.nvim",
         ---@type conform.setupOpts
         opts = {
