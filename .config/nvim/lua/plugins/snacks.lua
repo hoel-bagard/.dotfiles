@@ -100,6 +100,30 @@ return {
             end
             update(self)
         end
+
+        -- Floats opened with `noautocmd` (which-key, noice) trigger no event, so also check after each redraw.
+        local placements = setmetatable({}, { __mode = "k" })
+        local new = Placement.new
+        function Placement.new(...)
+            local placement = new(...)
+            placements[placement] = true
+            return placement
+        end
+        vim.api.nvim_set_decoration_provider(vim.api.nvim_create_namespace("snacks.image.floats"), {
+            on_start = function()
+                if next(placements) then
+                    vim.schedule(function()
+                        for placement in pairs(placements) do
+                            if placement.closed then
+                                placements[placement] = nil
+                            else
+                                placement:update()
+                            end
+                        end
+                    end)
+                end
+            end,
+        })
     end,
 
     -- stylua: ignore
