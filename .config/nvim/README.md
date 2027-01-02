@@ -48,7 +48,7 @@ nvim oil-ssh://[username@]hostname[:port]/[path]
 - [telescope.nvim](https://github.com/nvim-telescope/telescope.nvim) - Fuzzy finder for files, buffers, grep, help tags, and more.
 - [neo-tree.nvim](https://github.com/nvim-neo-tree/neo-tree.nvim) - File explorer with tree view and git integration.
 - [oil.nvim](https://github.com/stevearc/oil.nvim) - Edit filesystem like a buffer with direct file/directory manipulation.
-- [snacks.nvim](https://github.com/folke/snacks.nvim) - Multi-purpose plugin providing dashboard, picker, notifications, and git integration.
+- [snacks.nvim](https://github.com/folke/snacks.nvim) - Multi-purpose plugin providing dashboard, picker, notifications, images, and git integration.
 
 ### Git Integration
 
@@ -65,7 +65,6 @@ nvim oil-ssh://[username@]hostname[:port]/[path]
 - [rainbow-delimiters.nvim](https://gitlab.com/HiPhish/rainbow-delimiters.nvim) - Rainbow-colored matching brackets.
 - [which-key.nvim](https://github.com/folke/which-key.nvim) - Displays available keybindings in a popup.
 - [nvim-notify](https://github.com/rcarriga/nvim-notify) - Notification manager with improved UI.
-- [image.nvim](https://github.com/3rd/image.nvim) - Image rendering support in Neo-tree and markdown files.
 - [todo-comments.nvim](https://github.com/folke/todo-comments.nvim) - Highlights and searches TODO comments in code.
 
 ### Editing/Motions

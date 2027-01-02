@@ -35,5 +35,7 @@
     just-lsp
     # Spelling
     typos-lsp
+    # Images in nvim (through snacks.nvim)
+    imagemagick
   ];
 }
