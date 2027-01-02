@@ -52,6 +52,35 @@ if (( $+commands[starship] )); then
     # starship's own hook sets them as shell variables (the prompt is drawn after all the hooks): export them, from a hook after it.
     _starship_vars() { export LAST_EXIT_CODE=${STARSHIP_CMD_STATUS:-0} CMD_DURATION_MS=${STARSHIP_DURATION:-0}; }
     precmd_functions+=(_starship_vars)
+
+    # starship.toml's vi mode bars show when $STARSHIP_VI_NORMAL, $STARSHIP_VI_VISUAL or $STARSHIP_VI_OVERTYPE is set.
+    # Before each redraw, work out the mode, and when it changed, export its variable and redraw the prompt.
+    # Visual is normal mode with a selection (REGION_ACTIVE); overtype is insert mode with overwrite on (ZLE_STATE).
+    _starship_vi_mode() {
+        local mode=insert
+        if [[ $KEYMAP == vicmd ]]; then
+            if ((REGION_ACTIVE)); then mode=visual; else mode=normal; fi
+        elif [[ $ZLE_STATE == *overwrite* ]]; then
+            mode=overtype
+        fi
+        [[ $mode == $_starship_vi_mode_shown ]] && return
+        _starship_vi_mode_shown=$mode
+        unset STARSHIP_VI_NORMAL STARSHIP_VI_VISUAL STARSHIP_VI_OVERTYPE
+        case $mode in
+        normal) export STARSHIP_VI_NORMAL=1 ;;
+        visual) export STARSHIP_VI_VISUAL=1 ;;
+        overtype) export STARSHIP_VI_OVERTYPE=1 ;;
+        esac
+        zle reset-prompt
+    }
+    autoload -Uz add-zle-hook-widget
+    add-zle-hook-widget line-pre-redraw _starship_vi_mode
+    # Each new command line starts in insert mode.
+    _starship_vi_mode_reset() {
+        _starship_vi_mode_shown=insert
+        unset STARSHIP_VI_NORMAL STARSHIP_VI_VISUAL STARSHIP_VI_OVERTYPE
+    }
+    precmd_functions+=(_starship_vi_mode_reset)
 fi
 
 # The plugins that must come after everything else (fzf-tab, autosuggestions, syntax-highlighting), installed by Home Manager.

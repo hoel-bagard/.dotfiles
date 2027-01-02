@@ -28,7 +28,9 @@ $direnv\
 ([](fg:color_orange bg:prev_bg)$aws)\
 ${username}${hostname}\
 ([](fg:color_blue bg:prev_bg)$nix_shell)\
-([](fg:color_green bg:prev_bg)$character)\
+([](fg:color_green bg:prev_bg)${env_var.STARSHIP_VI_NORMAL})\
+([](fg:color_blue bg:prev_bg)${env_var.STARSHIP_VI_VISUAL})\
+([](fg:color_yellow bg:prev_bg)${env_var.STARSHIP_VI_OVERTYPE})\
 [](fg:color_white bg:prev_bg)\
 $time\
 """
@@ -125,16 +127,15 @@ format = "[ $user]($style)"
 style = "fg:color_yellow"
 format = "[@$hostname ]($style)"
 
-# Inside a Nix shell (nix-shell, or `use nix` with direnv).
-[nix_shell]
-symbol = ""
-format = "[ $symbol( $name) ](fg:color_black bg:color_blue)"
+# The vi mode bars: set by .zshrc, which tells the modes apart (starship itself only detects normal mode in zsh). Nothing while typing.
+[env_var.STARSHIP_VI_NORMAL]
+format = "[ NORMAL ](fg:color_black bg:color_green)"
 
-[character]
-format = "$symbol"
-success_symbol = ""
-error_symbol = ""
-vimcmd_symbol = "[ NORMAL ](fg:color_black bg:color_green)"
+[env_var.STARSHIP_VI_VISUAL]
+format = "[ VISUAL ](fg:color_black bg:color_blue)"
+
+[env_var.STARSHIP_VI_OVERTYPE]
+format = "[ OVERTYPE ](fg:color_black bg:color_yellow)"
 
 [env_var.NU_OVERLAYS]
 format = """📌 Overlays: [($env_value)]($style)\n"""
