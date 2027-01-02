@@ -20,7 +20,7 @@
     # Git.
     delta
     gnupg
-    # AI coding agent (config: .config/opencode).
+    # LLMs
     opencode
     # Data and scripting.
     jq
