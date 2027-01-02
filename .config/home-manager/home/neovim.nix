@@ -1,5 +1,4 @@
 # Tools for neovim: language servers, formatters and linters, plus what lazy.nvim's build steps need at runtime.
-# The languages every profile needs; the others are in neovim-extras.nix.
 { pkgs, ... }:
 {
   home.packages = with pkgs; [
@@ -15,7 +14,7 @@
     nil
     nixd
     nixfmt
-    # Lua (the nvim config itself)
+    # Lua
     lua-language-server
     stylua
     # YAML, TOML, JSON

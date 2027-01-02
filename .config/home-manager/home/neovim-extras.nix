@@ -16,9 +16,9 @@
     rustywind
     # GraphQL
     graphql-language-service-cli
-    # nushell (its language server is `nu --lsp`)
+    # nushell, for `nu --lsp`
     nushell
-    # Dioxus (Rust): `dx fmt`
+    # Dioxus, for `dx fmt`
     dioxus-cli
   ];
 }

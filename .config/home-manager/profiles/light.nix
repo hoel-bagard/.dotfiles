@@ -1,4 +1,4 @@
-# The work laptop: Arch in WSL, with little disk space. Rust and Python, but not the other languages' neovim tools.
+# The work laptop: Arch in WSL, with little disk space.
 {
   imports = [ ../home/development.nix ];
 
