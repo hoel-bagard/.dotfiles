@@ -4,13 +4,6 @@
 ---@type LazyPluginSpec[]
 return {
     {
-        "nvim-treesitter/nvim-treesitter",
-        opts = {
-            ensure_installed = { "rust", "ron" },
-        },
-    },
-
-    {
         "neovim/nvim-lspconfig",
         opts = function()
             local capabilities = _G.LspCapabilities and _G.LspCapabilities() or {}

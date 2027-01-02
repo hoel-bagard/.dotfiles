@@ -7,14 +7,6 @@
 ---@type LazyPluginSpec[]
 return {
     {
-        "nvim-treesitter/nvim-treesitter",
-        ---@type plugins.treesitter.opts
-        opts = {
-            ensure_installed = { "json" },
-        },
-    },
-
-    {
         "neovim/nvim-lspconfig",
         dependencies = {
             -- A collection of JSON schema files including full API

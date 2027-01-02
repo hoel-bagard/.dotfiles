@@ -1,27 +1,21 @@
 -- Treesitter
--- Plugin specification for nvim-treesitter (its `main` branch: parsers and queries; highlighting and incremental selection are built into Neovim).
--- Language-specific parsers are added via opts merging from lua/plugins/languages/*.lua
+-- nvim-treesitter (its `main` branch) provides the parsers and queries; highlighting and incremental selection are built into Neovim.
+-- The plugin, prebuilt parsers and their queries come from Home Manager (home-manager/home/neovim.nix), which also lists the languages.
 
----@class plugins.treesitter.opts
----@field ensure_installed? string[]
+local dir = vim.fn.stdpath("data") .. "/nix/nvim-treesitter"
 
 ---@type LazyPluginSpec
 return {
     "nvim-treesitter/nvim-treesitter",
+    dir = dir,
     -- The main branch doesn't support lazy-loading.
     lazy = false,
-    build = ":TSUpdate",
-    -- Concatenate the languages' lists, instead of the last one replacing the others.
-    opts_extend = { "ensure_installed" },
-    ---@type plugins.treesitter.opts
-    opts = {
-        ensure_installed = { "vim", "vimdoc" },
-    },
 
-    ---@param opts plugins.treesitter.opts
-    config = function(_, opts)
-        -- Installs the missing parsers in the background (already installed ones are skipped).
-        require("nvim-treesitter").install(opts.ensure_installed)
+    config = function()
+        -- Before ~/.local/share/nvim/site, where parsers used to be compiled: Neovim uses the first parser and query it finds on the runtimepath.
+        -- Removed first, since lazy.nvim already added it, and prepending an entry that is already there doesn't move it.
+        vim.opt.rtp:remove(dir)
+        vim.opt.rtp:prepend(dir)
 
         vim.api.nvim_create_autocmd("FileType", {
             callback = function()
