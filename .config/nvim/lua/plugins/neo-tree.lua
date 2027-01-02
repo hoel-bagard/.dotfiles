@@ -10,8 +10,6 @@ return {
                     "toggle_preview",
                     config = {
                         use_float = false,
-                        -- Images in the preview window, with snacks.nvim's image module.
-                        use_snacks_image = true,
                         -- title = 'Neo-tree Preview',
                     },
                 },

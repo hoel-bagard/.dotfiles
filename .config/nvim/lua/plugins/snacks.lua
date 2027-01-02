@@ -7,8 +7,6 @@ return {
     opts = {
         bigfile = { enabled = true },
 
-        -- Image viewer (kitty graphics protocol), converting images with ImageMagick's `magick` (installed by Home Manager).
-        -- Not inside documents (markdown, html...), only image files.
         image = {
             enabled = true,
             doc = { enabled = false },
@@ -53,6 +51,26 @@ return {
         git = { enabled = true },
         gitbrowse = { enabled = true },
     },
+
+    config = function(_, opts)
+        require("snacks").setup(opts)
+
+        -- Without kitty's unicode placeholders (e.g. in WezTerm), images are drawn at a screen position, above everything else.
+        -- snacks.nvim doesn't remove them when their window gets hidden (covered by a float, or showing another buffer), so remove them here.
+        local Placement = require("snacks.image.placement")
+        local update = Placement.update
+        function Placement:update()
+            if not Snacks.image.terminal.env().placeholders and self:valid() and #self:state().wins == 0 then
+                if self._state then
+                    Snacks.image.terminal.request({ a = "d", d = "i", i = self.img.id, p = self.id })
+                    -- Forget what was drawn, so the image is drawn again when its window shows up.
+                    self._state = nil
+                end
+                return
+            end
+            update(self)
+        end
+    end,
 
     -- stylua: ignore
     keys = {
