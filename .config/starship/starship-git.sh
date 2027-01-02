@@ -30,47 +30,59 @@ if [[ -z $top || ($top == "$HOME" && $PWD != "$HOME" && -z $(git ls-files -- . |
     exit 0
 fi
 
-# Everything comes from one git command: the branch, how far it is ahead/behind its upstream, the stash count, and the changed files (one line each).
-# See "Porcelain Format Version 2" in `man git-status`.
+# Everything comes from one git command, which prints one line per piece of information.
+#   # branch.head main      the branch ("(detached)" when HEAD isn't on a branch)
+#   # branch.oid 1a2b3c…    the current commit
+#   # branch.ab +1 -2       commits ahead of and behind the upstream (only when there is one)
+#   # stash 3               the number of stashes
+#   1 .M … file             a changed file: its state in the index, then in the work tree ("." = unchanged, M = modified, A = added, D = deleted)
+#   2 R. … new old          a renamed file
+#   u UU … file             a file with a merge conflict
+#   ? file                  an untracked file
 ahead_count=0 behind_count=0 stash_count=0 untracked_count=0 staged_count=0 modified_count=0 renamed_count=0 deleted_count=0 unmerged_count=0
-branch_name="" oid=""
-while IFS= read -r line; do
-    case $line in
-    "# branch.oid "*) oid=${line#\# branch.oid } ;;
-    "# branch.head "*) branch_name=${line#\# branch.head } ;;
-    "# branch.ab "*)
-        read -r ahead behind <<<"${line#\# branch.ab }"
-        ahead_count=${ahead#+} behind_count=${behind#-}
+while read -r kind field2 field3 field4 _; do
+    case $kind in
+    "#")
+        case $field2 in
+        branch.head) branch_name=$field3 ;;
+        branch.oid) commit=$field3 ;;
+        branch.ab)
+            ahead_count=${field3#+}  # "+1" -> "1"
+            behind_count=${field4#-} # "-2" -> "2"
+            ;;
+        stash) stash_count=$field3 ;;
+        esac
         ;;
-    "# stash "*) stash_count=${line#\# stash } ;;
-    "? "*) ((untracked_count++)) ;;
-    [12u]" "*)
-        # XY: the status in the index (X) and in the work tree (Y), "." for unchanged. Same codes as `git status --short`, with "." instead of " ".
-        xy=${line:2:2}
-        xy=${xy//./ }
-        [[ $xy =~ ^[AMDU][\ MD]$ ]] && ((staged_count++))
-        [[ $xy =~ ^[\ MARC]M$ ]] && ((modified_count++))
-        [[ $xy =~ ^R[\ MD]$ ]] && ((renamed_count++))
-        [[ $xy =~ ^[MARCDU\ ]D$|^D[\ UM]$ ]] && ((deleted_count++))
-        [[ $xy =~ ^(U[UDA]|AA|DD|[DA]U)$ ]] && ((unmerged_count++))
+    "?") untracked_count=$((untracked_count + 1)) ;;
+    u) unmerged_count=$((unmerged_count + 1)) ;;
+    1 | 2)
+        index=${field2:0:1} work_tree=${field2:1:1}
+        if [[ $index == [AMD] ]]; then staged_count=$((staged_count + 1)); fi
+        if [[ $index == R ]]; then renamed_count=$((renamed_count + 1)); fi
+        if [[ $work_tree == M ]]; then modified_count=$((modified_count + 1)); fi
+        if [[ $index == D || $work_tree == D ]]; then deleted_count=$((deleted_count + 1)); fi
         ;;
     esac
 done < <(git status --porcelain=v2 --branch --show-stash 2>/dev/null)
 
+# " ⇡1 ?2 !1"…: each count with its symbol, when it isn't 0.
 status=""
-[[ $ahead_count -ge 1 ]] && status="${status} ${AHEAD_SYMBOL}${ahead_count}"
-[[ $behind_count -ge 1 ]] && status="${status} ${BEHIND_SYMBOL}${behind_count}"
-[[ $stash_count -ge 1 ]] && status="${status} ${STASHED_SYMBOL}${stash_count}"
-[[ $untracked_count -ge 1 ]] && status="${status} ${UNTRACKED_SYMBOL}${untracked_count}"
-[[ $staged_count -ge 1 ]] && status="${status} ${ADDED_SYMBOL}${staged_count}"
-[[ $modified_count -ge 1 ]] && status="${status} ${MODIFIED_SYMBOL}${modified_count}"
-[[ $renamed_count -ge 1 ]] && status="${status} ${RENAMED_SYMBOL}${renamed_count}"
-[[ $deleted_count -ge 1 ]] && status="${status} ${DELETED_SYMBOL}${deleted_count}"
-[[ $unmerged_count -ge 1 ]] && status="${status} ${UNMERGED_SYMBOL}${unmerged_count}"
+add_to_status() {
+    if [[ $2 -ge 1 ]]; then status="${status} $1$2"; fi
+}
+add_to_status "$AHEAD_SYMBOL" "$ahead_count"
+add_to_status "$BEHIND_SYMBOL" "$behind_count"
+add_to_status "$STASHED_SYMBOL" "$stash_count"
+add_to_status "$UNTRACKED_SYMBOL" "$untracked_count"
+add_to_status "$ADDED_SYMBOL" "$staged_count"
+add_to_status "$MODIFIED_SYMBOL" "$modified_count"
+add_to_status "$RENAMED_SYMBOL" "$renamed_count"
+add_to_status "$DELETED_SYMBOL" "$deleted_count"
+add_to_status "$UNMERGED_SYMBOL" "$unmerged_count"
 
 # A detached HEAD: its tag if it's exactly on one, otherwise the short commit hash.
 if [[ $branch_name == "(detached)" ]]; then
-    branch_name=$(git describe --tags --exact-match 2>/dev/null || echo "${oid:0:7}")
+    branch_name=$(git describe --tags --exact-match 2>/dev/null || echo "${commit:0:7}")
 fi
 
 if [[ $modified_count -ge 1 || $deleted_count -ge 1 ]]; then
