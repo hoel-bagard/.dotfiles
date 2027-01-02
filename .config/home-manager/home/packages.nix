@@ -20,6 +20,8 @@
     # Git.
     delta
     gnupg
+    # LLMs
+    opencode
     # Data and scripting.
     jq
     python3Packages.ipython
