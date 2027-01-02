@@ -1,18 +1,18 @@
 {
   "$declared": {
-    "home-manager": "github:nix-community/home-manager/release-26.11",
-    "nixpkgs": "github:NixOS/nixpkgs/nixos-26.11"
+    "home-manager": "github:nix-community/home-manager/master",
+    "nixpkgs": "github:NixOS/nixpkgs/nixpkgs-unstable"
   },
   "home-manager": {
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "aa0a6b14241f00d344e1a56a9992a61be71b335a",
-    "narHash": "sha256-XPuF1O8pJPhSQf6oWBFROy2AvwzpNk4UUcANKglFFGI=",
-    "lastModified": 1798557078,
+    "rev": "ac63180fc2341417bb311f18ef021fe1ec2dcb9c",
+    "narHash": "sha256-YA3nXMeAvFSJS+EE3YsEqKlcpqaScnBhdDHcjNKgaKI=",
+    "lastModified": 1798866172,
     "archive": {
-      "hash": "sha256-bJzYfI8sy7+9KesaT1mFPXehnn8Q4vbNcEug6qfSPfw=",
-      "outHash": "sha256-1KZ/Bq1ERoA2f6u2j5QlUw3TRDzM1HKHdnYbkuSMsy0="
+      "hash": "sha256-4qq+pq61g94NIGipgo+Uudwn31nVv6uR8JhaHs4L9Fw=",
+      "outHash": "sha256-gH/vEbZZnYrSdSbXvVgSqqeyy1BCLZaeSf8JXhLfTkM="
     },
     "public": true
   },
@@ -20,12 +20,12 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "c0e0185d28c3e3e945c9a937dc59cc1f7ea5c684",
-    "narHash": "sha256-QrYslaqZivGIsnmrhSal4Jb/S4zR0DQvNH4F2uDWxG0=",
-    "lastModified": 1798433153,
+    "rev": "2996381a2e5e795cb45c4fa0d24255d4684a71f1",
+    "narHash": "sha256-xQAWkXG5n1Reh5VymMyQsbUHhemRqeKTVYo7jw7jr1o=",
+    "lastModified": 1798699736,
     "archive": {
-      "hash": "sha256-io097DjfBddIHiQ9B8klxPjCf4CsZE6edp0Tcy4AyUc=",
-      "outHash": "sha256-J24zvsM2aVxcHo0BAEpoRwl0rHGnMXd3Jl8t/fDm0tw="
+      "hash": "sha256-+m3cCoqp/Y9wsubSFeCfubT+AY5H4CkXyps4BNOEeZk=",
+      "outHash": "sha256-q1T6W2l+uMX1fYwQL9jMgms2cs/hXVNb+5xkeIV5QxQ="
     },
     "public": true
   }
