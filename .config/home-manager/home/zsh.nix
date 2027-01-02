@@ -2,6 +2,12 @@
 { pkgs, ... }:
 let
   omz = "${pkgs.oh-my-zsh}/share/oh-my-zsh";
+  # nixpkgs-unstable, for the packages that need a newer version than the stable release has. Imported here, from this repo's pins, so the module works wherever it's used.
+  unstable = import (import ../.tack).nixpkgs-unstable {
+    inherit (pkgs.stdenv.hostPlatform) system;
+    config = { };
+    overlays = [ ];
+  };
 in
 {
   # Sourced by .zshrc before oh-my-zsh: the prompt, the completion definitions, and oh-my-zsh's plugins.
@@ -37,7 +43,8 @@ in
     fastfetch
     fzf
     gettext # provides envsubst, which env.zsh uses to expand the variables in ~/.env
-    zoxide
+    # From unstable: 0.11 changed the database format (db.zo to db.txt), and 0.10 (stable) can't read the new one.
+    unstable.zoxide
   ];
 
   # Install dirvenv, the shell hook that runs direnv is in .config/zsh/tools/direnv.zsh.
