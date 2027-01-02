@@ -5,10 +5,10 @@
 
   services.gpg-agent = {
     enable = true;
-    # Remember the passphrase for a day (in seconds).
+    # Make GnuPG remember the password for the whole session (86400 is one day in seconds).
     defaultCacheTtl = 86400;
     maxCacheTtl = 86400;
-    # Passphrase prompt in the terminal (GPG_TTY is set by the zsh config).
+    # Passphrase prompt in the terminal.
     pinentry.package = pkgs.pinentry-curses;
   };
 }
