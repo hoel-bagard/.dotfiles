@@ -2,6 +2,7 @@
 { pkgs, ... }:
 {
   home.packages = with pkgs; [
+    neovim
     # Build tools: nvim-treesitter compiles its parsers (with the tree-sitter CLI), telescope-fzf-native and LuaSnip run `make`.
     gcc
     gnumake
