@@ -12,7 +12,6 @@ ${custom.dir}\
 ${custom.git} \
 """
 
-# Right prompt.
 # Each segment starts with a separator drawn on `prev_bg`, the background of whatever was drawn just before, so segments join without gaps.
 # `( … )` is a conditional group: drawn only if the module in it shows something, so a missing segment leaves no separator behind.
 right_format = """
@@ -92,8 +91,7 @@ time_format = "%T"
 style = "fg:color_black bg:color_white"
 format = '[ $time ]($style)'
 
-# The exit code and duration of the last command come from $LAST_EXIT_CODE and $CMD_DURATION_MS: set by nushell itself, and by .zshrc (bash has no right prompt).
-# ✔ after a success, the code and ✘ after a failure.
+# The exit code and duration of the last command come from $LAST_EXIT_CODE and $CMD_DURATION_MS.
 [custom.status_ok]
 when = '[ "${LAST_EXIT_CODE:-0}" = 0 ]'
 shell = ["sh"]
@@ -106,14 +104,13 @@ shell = ["sh"]
 command = 'echo "$LAST_EXIT_CODE✘"'
 format = "[ $output ](fg:color_yellow bg:color_red)"
 
-# From 3 seconds, as `1h 30m 18s` (starship's own cmd_duration writes `1h30m18s`).
 [custom.cmd_duration]
 when = '[ "${CMD_DURATION_MS:-0}" -ge 3000 ]'
 shell = ["sh"]
 command = 's=$((CMD_DURATION_MS / 1000)); out=""; [ $s -ge 86400 ] && out="$((s / 86400))d "; [ $s -ge 3600 ] && out="$out$((s % 86400 / 3600))h "; [ $s -ge 60 ] && out="$out$((s % 3600 / 60))m "; echo "$out$((s % 60))s"'
 format = "[  $output ](fg:color_black bg:color_yellow)"
 
-# Background jobs (Ctrl-Z, &).
+# Background jobs.
 [jobs]
 symbol = ""
 format = "[ $symbol ](fg:color_black bg:color_cyan)"
@@ -144,7 +141,6 @@ format = "[@$hostname ]($style)"
 symbol = ""
 format = "[ $symbol( $name) ](fg:color_black bg:color_blue)"
 
-# Vi mode: a NORMAL bar in normal mode, nothing while typing (starship only tells the other vi modes apart in fish).
 [character]
 format = "$symbol"
 success_symbol = ""
