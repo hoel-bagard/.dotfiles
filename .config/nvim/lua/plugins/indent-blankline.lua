@@ -15,7 +15,6 @@ return {
                 "lazyterm",
                 "dashboard",
                 "neo-tree",
-                "mason",
                 "notify",
                 "Trouble",
                 "lspinfo",

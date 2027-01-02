@@ -6,10 +6,6 @@ return {
         "rcarriga/nvim-dap-ui",
         "nvim-neotest/nvim-nio",
 
-        -- To installs the debug adapters.
-        "mason-org/mason.nvim",
-        "jay-babu/mason-nvim-dap.nvim",
-
         -- Get virtual text (for example showing the variables' values next to them on each line)
         "theHamsta/nvim-dap-virtual-text",
 
@@ -19,20 +15,6 @@ return {
     config = function()
         local dap = require("dap")
         local dapui = require("dapui")
-
-        if not vim.g.nixos then
-            require("mason-nvim-dap").setup({
-                -- Makes a best effort to setup the various debuggers with reasonable debug configurations
-                automatic_installation = true,
-
-                -- You can provide additional configuration to the handlers, see mason-nvim-dap README for more information
-                handlers = {},
-
-                ensure_installed = {
-                    "debugpy",
-                },
-            })
-        end
 
         -- Change breakpoint icons
         vim.api.nvim_set_hl(0, "DapBreak", { fg = "#e51400" })

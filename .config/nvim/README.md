@@ -23,8 +23,6 @@ nvim oil-ssh://[username@]hostname[:port]/[path]
 
 ## Plugins
 
-- [mason.nvim](https://github.com/williamboman/mason.nvim) - Portable package manager for LSP servers, formatters, linters, and debuggers.
-
 ### AI/Copilot
 
 - [CopilotChat.nvim](https://github.com/CopilotC-Nvim/CopilotChat.nvim) - AI chat, mainly used for translations.
@@ -90,7 +88,6 @@ nvim oil-ssh://[username@]hostname[:port]/[path]
 
 ### Language-Specific
 
-- [nvim-java](https://github.com/nvim-java/nvim-java) - Java development support with JDK auto-installation.
 - [crates.nvim](https://github.com/saecki/crates.nvim) - Rust dependency management for Cargo.toml.
 - [tailwind-tools.nvim](https://github.com/luckasRanarison/tailwind-tools.nvim) - Tailwind CSS support with custom patterns for Rust (Dioxus) and JS/TS.
 - [obsidian.nvim](https://github.com/epwalsh/obsidian.nvim) - Obsidian note-taking integration with daily notes and templates.
